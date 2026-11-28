@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import NewCaseForm from "../../components/NewCaseForm";
+import { t } from "../../i18n";
+---
+
+<Base title={`${t("newCase.title")} · ${t("app.name")}`}>
+  <NewCaseForm client:load />
+</Base>

@@ -29,6 +29,8 @@ async def create_user(
     user = User(
         entity_id=admin.entity_id,
         email=body.email,
+        full_name=body.full_name or body.email.split("@")[0],
+        roles=sorted(set(body.roles)),
         hashed_password=await hash_password(body.password),
         is_admin=body.is_admin,
     )

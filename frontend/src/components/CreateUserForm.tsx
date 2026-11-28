@@ -9,6 +9,8 @@ export default function CreateUserForm() {
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [roles, setRoles] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,10 +35,18 @@ export default function CreateUserForm() {
     setError(null);
     setStatus(null);
     try {
-      const created = await createUser({ email, password, is_admin: isAdmin });
+      const created = await createUser({
+        email,
+        password,
+        is_admin: isAdmin,
+        full_name: fullName.trim() || undefined,
+        roles: roles.split(",").map((role) => role.trim()).filter(Boolean),
+      });
       setStatus(t("users.created", { email: created.email }));
       setEmail("");
       setPassword("");
+      setFullName("");
+      setRoles("");
       setIsAdmin(false);
     } catch (err) {
       setError(errorText(err));
@@ -57,6 +67,15 @@ export default function CreateUserForm() {
         <label>
           {t("users.email")}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" required />
+        </label>
+        <label>
+          {t("users.fullName")}
+          <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={200} />
+        </label>
+        <label>
+          {t("users.roles")}
+          <input type="text" value={roles} onChange={(e) => setRoles(e.target.value)} />
+          <span className="muted small">{t("users.rolesHint")}</span>
         </label>
         <label>
           {t("users.password")}

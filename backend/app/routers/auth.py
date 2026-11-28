@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.casework.catalog import seed_document_types
 from app.database import get_db
 from app.errors import ApiError
 from app.models import Entity, User
@@ -50,9 +51,11 @@ async def register_entity(
         entity = Entity(name=body.entity_name)
         db.add(entity)
         await db.flush()
+        await seed_document_types(db, entity.id)
         user = User(
             entity_id=entity.id,
             email=body.email,
+            full_name=body.full_name or body.email.split("@")[0],
             hashed_password=password_hash,
             is_admin=True,
         )

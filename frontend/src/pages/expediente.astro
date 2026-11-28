@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import CaseDetail from "../components/case/CaseDetail";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("nav.cases")} · ${t("app.name")}`} wide>
+  <CaseDetail client:load />
+</Base>

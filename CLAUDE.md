@@ -31,6 +31,20 @@ docker compose up --build
 
 Browser → API is always same-origin (relative `/api/...`): no CORS, no API URL variable. Migrations run on local start; in production they are a separate step.
 
+## Case management (trámites)
+
+The product core. Spec: a versioned JSON **definition** (`backend/contracts/definition.schema.json`) is instantiated when a case (expediente) opens: requirements → `case_documents`, steps → `case_steps`. Documents and field values belong to the case; steps only fulfill, show or produce them.
+
+- **Schema and engine live in PostgreSQL**: `backend/db/tramites.sql` (applied by Alembic `002_casework.py`; edit it before the first deploy of a change, otherwise add a new migration). `open_case`, `confirm_field_value`, `step_blockers`, `refresh_case_progress`, `verify_case_chain` and their triggers are called from Python, never reimplemented. Differences from the original design annex: `org_id` → `entity.id` (int), user refs are int, polymorphic actor ids are text, event hashes use a timezone-independent timestamp.
+- **Casework code uses plain SQL** (`sqlalchemy.text` via `app/casework/sql.py`), not ORM models, because the state machine is SQL. `app/casework/`: `engine.py` (case loading, `emit` events, `when` conditions, closing steps), `cases.py` (open/list/detail/events/inbox), `catalog.py` (document types, case types, versions, parties), `review.py` (validate/reject documents, confirm fields), `steps.py` (internal submissions, approvals with quorum), `ingest.py` (`record_upload`, `record_extraction`: what upload endpoints and the extraction worker will write), `demo.py`.
+- Every action that changes a case inserts a `case_events` row in the same transaction (hash-chained, append-only; `GET /api/cases/{id}/verify`).
+- Every entity-scoped query goes through `load_case` / `org_id`; a case of another entity is `404 case.not_found`.
+- Definitions are validated by `backend/tools/validate_definition.py` (also CLI: `python tools/validate_definition.py examples/credito_pyme.json`) against the entity's own `document_types` catalog.
+- Workflow roles are free text on `users.roles` (`gestor`, `analista`, `comite_credito`…) and match step `assignee`/`review.role`. Entity admins and the case manager can act on every step.
+- Demo: `python manage.py seed-demo <entity_id>` (users `ana|luis|sofia|diego@demo.mx`, password `demo-password-1`, catalog, both case types published, parties) then `python manage.py demo-case <entity_id>` (credit case up to the committee decision with a razón social conflict). Tests build the same data through `tests/casework_helpers.py`.
+- Not built yet: external participant sessions (magic link/Redis), S3 uploads, LLM extraction worker, SSE (the console polls every 8 s), external mobile portal, case-type designer UI, agent. `OPENAI_API_KEY` and S3 settings will be added with those.
+- Frontend console: `/` (pendientes), `/expedientes`, `/expedientes/nuevo`, `/expediente?id=` (static build, so the id is a query parameter). Run frontend tests with `docker compose run --rm --no-deps frontend ...`, not `exec` into the dev container (it corrupts Vite's dependency cache).
+
 ## Conventions
 
 - Code, identifiers, logs, API messages, comments: English. UI: Spanish only, through `frontend/src/i18n` (`t()` / `tError()`); no user-visible literal in `.astro`/`.tsx`.

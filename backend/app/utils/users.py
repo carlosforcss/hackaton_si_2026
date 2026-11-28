@@ -29,6 +29,8 @@ async def to_user_read(db: AsyncSession, user: User) -> UserRead:
     return UserRead(
         id=user.id,
         email=user.email,
+        full_name=user.full_name,
+        roles=list(user.roles or []),
         is_admin=user.is_admin,
         entity_id=user.entity_id,
         entity_name=entity_name,

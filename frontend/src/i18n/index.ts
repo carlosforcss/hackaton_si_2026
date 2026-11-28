@@ -21,6 +21,22 @@ export function t(key: MessageKey, params?: Record<string, string | number>): st
   );
 }
 
+/** Looks up `<prefix>.<value>` for server-provided enums (statuses, kinds, event types);
+ * unknown values fall back to the raw value so a new backend value never renders blank. */
+export function tEnum(
+  prefix: string,
+  value: string | null | undefined,
+  params?: Record<string, string | number>,
+): string {
+  if (!value) return "—";
+  const messages = catalogs[locale] as Record<string, string>;
+  const template = messages[`${prefix}.${value}`];
+  if (template === undefined) return value;
+  return params
+    ? template.replace(/\{(\w+)\}/g, (p, name: string) => (name in params ? String(params[name]) : p))
+    : template;
+}
+
 /** Translates a backend `error.code` (or client-side `network`). */
 export function tError(code: string | undefined): string {
   const key = `errors.${code}`;

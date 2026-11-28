@@ -3,6 +3,8 @@ import { ApiRequestError, apiFetch } from "./api";
 export type User = {
   id: number;
   email: string;
+  full_name: string;
+  roles: string[];
   is_admin: boolean;
   entity_id: number;
   entity_name: string;

@@ -1,0 +1,92 @@
+from datetime import date
+from typing import Annotated, Any, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field, StringConstraints, model_validator
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+OptionalText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+
+
+class CasePartyIn(BaseModel):
+    party_id: UUID
+    role: Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,62}$")]
+    is_primary: bool = False
+
+
+class CaseOpen(BaseModel):
+    case_type_id: UUID
+    title: Name
+    parties: list[CasePartyIn] = Field(min_length=1, max_length=20)
+    attributes: dict[str, Any] = Field(default_factory=dict)
+
+
+class DocumentValidate(BaseModel):
+    issued_at: date | None = None
+    expires_at: date | None = None
+
+
+class DocumentReject(BaseModel):
+    note: Note
+
+
+class FieldConfirm(BaseModel):
+    value_id: UUID | None = None
+    value: Any = None
+
+    @model_validator(mode="after")
+    def exactly_one(self) -> "FieldConfirm":
+        if (self.value_id is None) == (self.value is None):
+            raise ValueError("Provide either value_id or value")
+        return self
+
+
+class StepSubmission(BaseModel):
+    data: dict[str, Any] = Field(default_factory=dict)
+    decision: Literal["approve", "reject", "request_changes"] | None = None
+    note: Note | None = None
+
+
+class StepChanges(BaseModel):
+    note: Note
+
+
+class CaseTypeCreate(BaseModel):
+    key: Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,62}$")]
+    folio_prefix: Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,6}$")]
+    definition: dict[str, Any]
+    changelog: str | None = None
+
+
+class VersionCreate(BaseModel):
+    definition: dict[str, Any]
+    changelog: str | None = None
+
+
+class PartyCreate(BaseModel):
+    kind: Literal["individual", "legal_entity"]
+    legal_name: Name
+    display_name: OptionalText | None = None
+    tax_id: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, max_length=13)] | None = None
+    national_id: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, max_length=18)] | None = None
+    email: OptionalText | None = None
+    phone: OptionalText | None = None
+
+    @model_validator(mode="after")
+    def clean(self) -> "PartyCreate":
+        if self.national_id and self.kind != "individual":
+            raise ValueError("CURP only applies to individuals")
+        return self
+
+
+class ContactCreate(BaseModel):
+    full_name: Name
+    email: OptionalText | None = None
+    phone: OptionalText | None = None
+
+    @model_validator(mode="after")
+    def needs_channel(self) -> "ContactCreate":
+        if not (self.email or self.phone):
+            raise ValueError("Email or phone is required")
+        return self

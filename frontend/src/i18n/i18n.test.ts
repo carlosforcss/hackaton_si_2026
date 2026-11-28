@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { es } from "./es";
-import { t, tError } from "./index";
+import { t, tEnum, tError } from "./index";
 import { ERROR_CODES } from "../lib/errorCodes";
 
 describe("i18n", () => {
@@ -15,6 +15,12 @@ describe("i18n", () => {
   it("falls back to the unknown error", () => {
     expect(tError("nope")).toBe(es["errors.unknown"]);
     expect(tError(undefined)).toBe(es["errors.unknown"]);
+  });
+
+  it("translates server enums and keeps unknown values visible", () => {
+    expect(tEnum("status.step", "in_review")).toBe("En revisión");
+    expect(tEnum("event", "document.validated", { subject: "INE" })).toBe("Documento validado: INE");
+    expect(tEnum("status.step", "brand_new_state")).toBe("brand_new_state");
   });
 
   it("has a Spanish message for every error code", () => {

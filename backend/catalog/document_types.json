@@ -1,0 +1,17 @@
+[
+  { "key": "ine", "name": "Credencial para votar (INE)", "description": "Identificación oficial vigente, ambos lados.", "applies_to": ["individual"], "ownership": "party", "capture": "file", "has_expiry": true },
+  { "key": "pasaporte", "name": "Pasaporte", "description": "Pasaporte vigente, página de datos.", "applies_to": ["individual"], "ownership": "party", "capture": "file", "has_expiry": true },
+  { "key": "curp", "name": "Constancia de CURP", "description": "Constancia de la Clave Única de Registro de Población.", "applies_to": ["individual"], "ownership": "party", "capture": "file" },
+  { "key": "csf", "name": "Constancia de situación fiscal", "description": "Constancia emitida por el SAT con RFC, régimen y domicilio fiscal.", "applies_to": ["individual", "legal_entity"], "ownership": "party", "capture": "file", "max_age_days": 90 },
+  { "key": "opinion_32d", "name": "Opinión de cumplimiento 32-D", "description": "Opinión del cumplimiento de obligaciones fiscales emitida por el SAT.", "applies_to": ["individual", "legal_entity"], "ownership": "party", "capture": "file", "max_age_days": 30 },
+  { "key": "acta_constitutiva", "name": "Acta constitutiva", "description": "Escritura constitutiva de la persona moral con datos de inscripción.", "applies_to": ["legal_entity"], "ownership": "party", "capture": "file" },
+  { "key": "poder_notarial", "name": "Poder notarial", "description": "Escritura donde la persona moral otorga facultades al representante.", "applies_to": ["individual"], "ownership": "party", "capture": "file" },
+  { "key": "comprobante_domicilio", "name": "Comprobante de domicilio", "description": "Recibo de luz, agua, teléfono o predial.", "applies_to": ["individual", "legal_entity"], "ownership": "party", "capture": "file", "max_age_days": 90 },
+  { "key": "estado_cuenta", "name": "Carátula de estado de cuenta", "description": "Primera hoja del estado de cuenta bancario con titular y CLABE.", "applies_to": ["individual", "legal_entity"], "ownership": "party", "capture": "file", "max_age_days": 90 },
+  { "key": "estados_financieros", "name": "Estados financieros", "description": "Balance general y estado de resultados de los últimos ejercicios.", "applies_to": ["legal_entity"], "ownership": "party", "capture": "file", "max_age_days": 365 },
+  { "key": "constancia_repse", "name": "Constancia de registro REPSE", "description": "Registro de prestadoras de servicios especializados (STPS).", "applies_to": ["individual", "legal_entity"], "ownership": "party", "capture": "file", "has_expiry": true },
+  { "key": "reporte_buro", "name": "Reporte de buró de crédito", "description": "Reporte de crédito obtenido por el analista para este expediente.", "applies_to": ["individual", "legal_entity"], "ownership": "case", "capture": "file" },
+  { "key": "fotos_negocio", "name": "Fotos del negocio", "description": "Fotografías del domicilio y la operación, tomadas con cámara.", "applies_to": ["individual", "legal_entity"], "ownership": "case", "capture": "photo", "accept": ["image/jpeg", "image/png", "image/heic"] },
+  { "key": "contrato", "name": "Contrato firmado", "description": "Contrato generado por la plataforma y firmado electrónicamente.", "applies_to": ["individual", "legal_entity"], "ownership": "case", "capture": "generated" },
+  { "key": "acuse_externo", "name": "Acuse de plataforma externa", "description": "Captura o PDF que prueba un registro hecho en otra plataforma.", "applies_to": ["individual", "legal_entity"], "ownership": "case", "capture": "file" }
+]

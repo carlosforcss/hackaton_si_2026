@@ -30,7 +30,7 @@ describe("RegisterForm", () => {
 
   it("submits the entered values and navigates home", async () => {
     vi.mocked(registerEntity).mockResolvedValue({
-      id: 1, email: "admin@acme.co", is_admin: true, entity_id: 1, entity_name: "Acme",
+      id: 1, email: "admin@acme.co", full_name: "Admin", roles: [], is_admin: true, entity_id: 1, entity_name: "Acme",
     });
     render(<RegisterForm />);
     submit();

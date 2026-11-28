@@ -1,8 +1,14 @@
 import pytest
 
+from uuid import uuid4
+
 from tests.conftest import api_headers, create_entity, create_user
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
+
+
+def unique_email(prefix: str) -> str:
+    return f"{prefix}-{uuid4().hex[:10]}@acme.example.com"
 
 
 def new_user(email: str, **extra) -> dict:
@@ -12,14 +18,15 @@ def new_user(email: str, **extra) -> dict:
 async def test_admin_creates_member_in_own_entity(client):
     admin = await create_user(admin=True)
     headers = await api_headers(admin["id"])
-    response = await client.post("/api/users", json=new_user("member1@acme.example.com"), headers=headers)
+    email = unique_email("member")
+    response = await client.post("/api/users", json=new_user(email), headers=headers)
     assert response.status_code == 201
     body = response.json()
     assert body["entity_id"] == admin["entity_id"]
     assert body["is_admin"] is False
 
     login = await client.post(
-        "/api/auth/login", json={"email": "member1@acme.example.com", "password": "correct-horse-1"}
+        "/api/auth/login", json={"email": email, "password": "correct-horse-1"}
     )
     assert login.status_code == 200
 
@@ -28,7 +35,7 @@ async def test_admin_can_create_second_admin(client):
     admin = await create_user(admin=True)
     headers = await api_headers(admin["id"])
     response = await client.post(
-        "/api/users", json=new_user("admin2@acme.example.com", is_admin=True), headers=headers
+        "/api/users", json=new_user(unique_email("admin2"), is_admin=True), headers=headers
     )
     assert response.status_code == 201
     assert response.json()["is_admin"] is True
@@ -40,7 +47,7 @@ async def test_body_entity_id_is_ignored(client):
     headers = await api_headers(admin["id"])
     response = await client.post(
         "/api/users",
-        json=new_user("scoped@acme.example.com", entity_id=other_entity),
+        json=new_user(unique_email("scoped"), entity_id=other_entity),
         headers=headers,
     )
     assert response.status_code == 201
@@ -75,8 +82,9 @@ async def test_create_user_requires_csrf(client):
 async def test_duplicate_email_conflicts(client):
     admin = await create_user(admin=True)
     headers = await api_headers(admin["id"])
-    first = await client.post("/api/users", json=new_user("dup@acme.example.com"), headers=headers)
+    email = unique_email("dup")
+    first = await client.post("/api/users", json=new_user(email), headers=headers)
     assert first.status_code == 201
-    again = await client.post("/api/users", json=new_user("DUP@acme.example.com "), headers=headers)
+    again = await client.post("/api/users", json=new_user(email.upper() + " "), headers=headers)
     assert again.status_code == 409
     assert again.json()["error"]["code"] == "auth.email_taken"

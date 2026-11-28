@@ -24,12 +24,14 @@ class ApiError(Exception):
         message: str,
         *,
         headers: dict[str, str] | None = None,
+        details: dict | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.headers = headers
+        self.details = details or {}
 
 
 def _body(code: str, message: str, **extra) -> dict:
@@ -40,7 +42,7 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApiError)
     async def api_error_handler(_request: Request, exc: ApiError):
         return JSONResponse(
-            _body(exc.code, exc.message), status_code=exc.status_code, headers=exc.headers
+            _body(exc.code, exc.message, **exc.details), status_code=exc.status_code, headers=exc.headers
         )
 
     @app.exception_handler(RequestValidationError)

@@ -13,7 +13,7 @@ beforeEach(() => {
   vi.stubGlobal("location", { ...window.location, assign });
 });
 
-const member = { id: 2, email: "m@acme.co", is_admin: false, entity_id: 1, entity_name: "Acme" };
+const member = { id: 2, email: "m@acme.co", full_name: "M", roles: [], is_admin: false, entity_id: 1, entity_name: "Acme" };
 const admin = { ...member, id: 1, email: "admin@acme.co", is_admin: true };
 
 describe("CreateUserForm", () => {
@@ -26,6 +26,8 @@ describe("CreateUserForm", () => {
       target: { value: "nuevo@acme.test" },
     });
     fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: "correct-horse-1" } });
+    fireEvent.change(screen.getByLabelText("Nombre completo"), { target: { value: "Nuevo Analista" } });
+    fireEvent.change(screen.getByLabelText(/Roles de trabajo/), { target: { value: "analista, compras" } });
     fireEvent.click(screen.getByLabelText("Administrador de la entidad"));
     fireEvent.click(screen.getByRole("button", { name: "Crear usuario" }));
 
@@ -34,6 +36,8 @@ describe("CreateUserForm", () => {
       email: "nuevo@acme.test",
       password: "correct-horse-1",
       is_admin: true,
+      full_name: "Nuevo Analista",
+      roles: ["analista", "compras"],
     });
     expect(screen.getByLabelText("Correo electrónico")).toHaveValue("");
   });

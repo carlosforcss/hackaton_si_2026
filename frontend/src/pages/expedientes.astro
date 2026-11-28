@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import CaseList from "../components/CaseList";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("cases.title")} · ${t("app.name")}`} wide>
+  <CaseList client:load />
+</Base>

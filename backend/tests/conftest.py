@@ -88,6 +88,8 @@ async def create_user(
     email: str | None = None,
     admin: bool = False,
     password: str = "correct-horse-1",
+    roles: list[str] | None = None,
+    full_name: str | None = None,
 ) -> dict:
     if entity_id is None:
         entity_id = await create_entity()
@@ -96,6 +98,8 @@ async def create_user(
         user = User(
             entity_id=entity_id,
             email=email,
+            full_name=full_name or email.split("@")[0],
+            roles=roles or [],
             hashed_password=await security.hash_password(password),
             is_admin=admin,
         )

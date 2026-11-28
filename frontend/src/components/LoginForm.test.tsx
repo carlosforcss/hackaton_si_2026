@@ -29,7 +29,7 @@ describe("LoginForm", () => {
 
   it("navigates home on success", async () => {
     vi.mocked(login).mockResolvedValue({
-      id: 1, email: "a@b.co", is_admin: false, entity_id: 1, entity_name: "Acme",
+      id: 1, email: "a@b.co", full_name: "A", roles: [], is_admin: false, entity_id: 1, entity_name: "Acme",
     });
     render(<LoginForm />);
     submit();

@@ -1,11 +1,13 @@
 ---
 import { DEFAULT_LOCALE, t } from "../i18n";
+import AppNav from "../components/AppNav";
 import "../styles/global.css";
 
 interface Props {
   title: string;
+  wide?: boolean;
 }
-const { title } = Astro.props;
+const { title, wide = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -16,7 +18,10 @@ const { title } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
-    <header class="site-header"><a href="/">{t("app.name")}</a></header>
-    <main><slot /></main>
+    <header class="site-header">
+      <a href="/" class="brand">{t("app.name")}</a>
+      <AppNav client:load />
+    </header>
+    <main class={wide ? "wide" : undefined}><slot /></main>
   </body>
 </html>

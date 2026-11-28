@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tramites.local/schemas/case-type-definition/1.0",
+  "title": "Definición de tipo de trámite",
+  "description": "Contrato que producen el diseñador visual y el agente. Se guarda en case_type_versions.definition y se instancia al abrir un expediente: requirements → case_documents, steps → case_steps.",
+  "type": "object",
+  "required": ["schema_version", "name", "category", "party_roles", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "name": { "type": "string", "minLength": 3 },
+    "category": {
+      "enum": ["financiero", "proveedores_cumplimiento", "gobierno_regulatorio", "recursos_humanos",
+               "inmobiliario_legal", "seguros", "educacion", "otro"]
+    },
+    "description": { "type": "string" },
+    "sla_days": { "type": "integer", "minimum": 1, "description": "Plazo objetivo del expediente completo" },
+    "party_roles": {
+      "description": "Qué partes intervienen y con qué rol. Exactamente una es primary (el titular).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["role", "label", "kinds"],
+        "additionalProperties": false,
+        "properties": {
+          "role": { "$ref": "#/$defs/key" },
+          "label": { "type": "string" },
+          "kinds": { "type": "array", "minItems": 1, "items": { "enum": ["individual", "legal_entity"] } },
+          "primary": { "type": "boolean" },
+          "min": { "type": "integer", "minimum": 0, "default": 1 },
+          "max": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "requirements": {
+      "description": "Documentos que pide el trámite. Cada uno referencia un tipo del catálogo (document_types) y opcionalmente la parte de quien es.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/requirement" }
+    },
+    "fields": {
+      "description": "Datos del trámite (cases.attributes). Cada campo declara de qué requisitos se extrae; los formularios que lo capturan lo declaran en su config.captures.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/field" }
+    },
+    "stages": {
+      "description": "Agrupación visual de pasos. No es dueña de nada: documentos y campos son del expediente.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "name"],
+        "additionalProperties": false,
+        "properties": { "key": { "$ref": "#/$defs/key" }, "name": { "type": "string" } }
+      }
+    },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
+  },
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,62}$" },
+    "jsonlogic": { "type": "object", "description": "Condición JSONLogic evaluada por la app contra cases.attributes" },
+    "requirement": {
+      "type": "object",
+      "required": ["key", "label", "document_type"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "type": "string" },
+        "document_type": { "$ref": "#/$defs/key", "description": "Clave en el catálogo document_types" },
+        "about_role": { "$ref": "#/$defs/key", "description": "Rol de la parte dueña del documento. Sin él, el documento es del expediente." },
+        "required": { "type": "boolean", "default": true },
+        "max_age_days": { "type": "integer", "minimum": 1, "description": "Más estricto que el del catálogo, si aplica" },
+        "when": { "$ref": "#/$defs/jsonlogic", "description": "Si es falsa, el documento queda waived" }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["key", "label", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "label": { "type": "string" },
+        "type": { "enum": ["text", "number", "integer", "money", "date", "boolean", "enum", "rfc", "curp", "clabe", "email", "phone"] },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "required": { "type": "boolean" },
+        "filterable": { "type": "boolean", "description": "Aparece como filtro en la lista de expedientes" },
+        "sources": {
+          "description": "De dónde se puede obtener el valor además de captura manual. Varias fuentes = verificación cruzada.",
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "type": "object", "required": ["requirement"], "additionalProperties": false,
+                "properties": {
+                  "requirement": { "$ref": "#/$defs/key" },
+                  "hint": { "type": "string", "description": "Pista para el extractor: dónde aparece el dato en el documento" } } },
+              { "type": "object", "required": ["integration"], "additionalProperties": false,
+                "properties": { "integration": { "type": "string" } } }
+            ]
+          }
+        },
+        "on_conflict": { "enum": ["block", "flag"], "default": "flag",
+                         "description": "block: impide cerrar autorizaciones hasta que un humano elija el valor" }
+      },
+      "if": { "properties": { "type": { "const": "enum" } } },
+      "then": { "required": ["options"] }
+    },
+    "assignee": {
+      "oneOf": [
+        { "type": "object", "required": ["type"], "additionalProperties": false,
+          "properties": { "type": { "const": "manager" } } },
+        { "type": "object", "required": ["type", "role"], "additionalProperties": false,
+          "properties": { "type": { "const": "role" }, "role": { "type": "string" } } },
+        { "type": "object", "required": ["type", "role"], "additionalProperties": false,
+          "description": "Lo ejecuta el participante externo vinculado a la parte con ese rol",
+          "properties": { "type": { "const": "party_role" }, "role": { "$ref": "#/$defs/key" } } }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "required": ["key", "name", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "name": { "type": "string" },
+        "description": { "type": "string", "description": "Instrucción visible para quien ejecuta el paso" },
+        "kind": { "enum": ["form", "document_upload", "photo_capture", "e_signature", "approval",
+                           "external_action", "checklist"] },
+        "stage": { "$ref": "#/$defs/key" },
+        "depends_on": { "type": "array", "items": { "$ref": "#/$defs/key" }, "uniqueItems": true },
+        "assignee": { "$ref": "#/$defs/assignee" },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "required": { "type": "boolean" }, "role": { "type": "string" } }
+        },
+        "due_in_days": { "type": "integer", "minimum": 1 },
+        "when": { "$ref": "#/$defs/jsonlogic", "description": "Si es falsa, el paso queda skipped" },
+        "config": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "document_upload" } } },
+          "then": { "required": ["config"], "properties": { "config": { "$ref": "#/$defs/cfg_document_upload" } } } },
+        { "if": { "properties": { "kind": { "const": "photo_capture" } } },
+          "then": { "required": ["config"], "properties": { "config": { "$ref": "#/$defs/cfg_photo_capture" } } } },
+        { "if": { "properties": { "kind": { "const": "e_signature" } } },
+          "then": { "required": ["config"], "properties": { "config": { "$ref": "#/$defs/cfg_e_signature" } } } },
+        { "if": { "properties": { "kind": { "const": "approval" } } },
+          "then": { "required": ["config"], "properties": { "config": { "$ref": "#/$defs/cfg_approval" } } } },
+        { "if": { "properties": { "kind": { "const": "external_action" } } },
+          "then": { "required": ["config"], "properties": { "config": { "$ref": "#/$defs/cfg_external_action" } } } },
+        { "if": { "properties": { "kind": { "const": "form" } } },
+          "then": { "required": ["config"], "properties": { "config": { "$ref": "#/$defs/cfg_form" } } } },
+        { "if": { "properties": { "kind": { "const": "checklist" } } },
+          "then": { "required": ["config"], "properties": { "config": { "$ref": "#/$defs/cfg_checklist" } } } }
+      ]
+    },
+    "requirement_refs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/key" } },
+    "cfg_document_upload": {
+      "type": "object", "required": ["fulfills"], "additionalProperties": false,
+      "properties": {
+        "fulfills": { "$ref": "#/$defs/requirement_refs", "description": "Requisitos que este paso cumple" },
+        "max_files_per_document": { "type": "integer", "minimum": 1, "default": 1 }
+      }
+    },
+    "cfg_photo_capture": {
+      "type": "object", "required": ["fulfills"], "additionalProperties": false,
+      "properties": {
+        "fulfills": { "$ref": "#/$defs/requirement_refs" },
+        "guidance": { "type": "string", "description": "Qué debe aparecer en la foto" },
+        "min_photos": { "type": "integer", "minimum": 1, "default": 1 },
+        "camera_only": { "type": "boolean", "default": true },
+        "require_geolocation": { "type": "boolean", "default": false }
+      }
+    },
+    "cfg_e_signature": {
+      "type": "object", "required": ["document_from", "produces"], "additionalProperties": false,
+      "properties": {
+        "document_from": { "type": "string", "pattern": "^(template|doc):[a-z][a-z0-9_]*$",
+                           "description": "'template:<id>' genera el documento; 'doc:<requisito>' firma uno existente" },
+        "produces": { "$ref": "#/$defs/key", "description": "Requisito que queda cumplido con el documento firmado" },
+        "method": { "enum": ["drawn", "otp", "efirma"], "default": "drawn" },
+        "signers": { "type": "array", "items": { "$ref": "#/$defs/key" }, "description": "Roles de parte que firman" }
+      }
+    },
+    "cfg_approval": {
+      "type": "object", "required": ["show"], "additionalProperties": false,
+      "properties": {
+        "show": {
+          "type": "object", "additionalProperties": false,
+          "description": "Qué se presenta para autorizar. Los documentos listados deben estar válidos para poder cerrar.",
+          "properties": {
+            "fields": { "oneOf": [ { "const": true }, { "type": "array", "items": { "$ref": "#/$defs/key" } } ] },
+            "documents": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+            "steps": { "type": "array", "items": { "$ref": "#/$defs/key" } }
+          }
+        },
+        "options": { "type": "array", "items": { "enum": ["approve", "reject", "request_changes"] },
+                     "default": ["approve", "reject", "request_changes"] },
+        "quorum": { "type": "integer", "minimum": 1, "default": 1, "description": "Autorizaciones necesarias (comités)" }
+      }
+    },
+    "cfg_external_action": {
+      "type": "object", "required": ["instructions"], "additionalProperties": false,
+      "properties": {
+        "instructions": { "type": "string" },
+        "platform": { "type": "string", "description": "SAT, IMSS, portal municipal, banco…" },
+        "platform_url": { "type": "string" },
+        "reference_field": { "$ref": "#/$defs/key", "description": "Campo donde se guarda el folio/número de la otra plataforma" },
+        "fulfills": { "$ref": "#/$defs/requirement_refs", "description": "Requisitos que se cumplen con la evidencia (acuse, reporte)" }
+      }
+    },
+    "cfg_form": {
+      "type": "object", "required": ["captures"], "additionalProperties": false,
+      "properties": {
+        "captures": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/key" },
+                      "description": "Campos del trámite que este formulario captura (fuente manual)" }
+      }
+    },
+    "cfg_checklist": {
+      "type": "object", "required": ["items"], "additionalProperties": false,
+      "properties": { "items": { "type": "array", "minItems": 1, "items": { "type": "string" } } }
+    }
+  }
+}

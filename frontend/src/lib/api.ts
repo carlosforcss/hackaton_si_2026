@@ -4,13 +4,16 @@ export class ApiRequestError extends Error {
   status: number;
   code: string;
   fields?: FieldError[];
+  /** Extra members of the error body (e.g. `blockers`, `errors`, `reason`). */
+  details?: Record<string, unknown>;
 
-  constructor(status: number, code: string, fields?: FieldError[]) {
+  constructor(status: number, code: string, fields?: FieldError[], details?: Record<string, unknown>) {
     super(code);
     this.name = "ApiRequestError";
     this.status = status;
     this.code = code;
     this.fields = fields;
+    this.details = details;
   }
 }
 
@@ -42,16 +45,18 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   if (!response.ok) {
     let code = `http.${response.status}`;
     let fields: FieldError[] | undefined;
+    let details: Record<string, unknown> | undefined;
     try {
       const body = await response.json();
       if (typeof body?.error?.code === "string") {
         code = body.error.code;
         fields = body.error.fields;
+        details = body.error;
       }
     } catch {
       // Unparsable body: keep the http.<status> code.
     }
-    throw new ApiRequestError(response.status, code, fields);
+    throw new ApiRequestError(response.status, code, fields, details);
   }
 
   if (response.status === 204) return undefined as T;

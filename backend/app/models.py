@@ -1,4 +1,5 @@
 from sqlalchemy import (
+    ARRAY,
     Boolean,
     Column,
     DateTime,
@@ -38,6 +39,10 @@ class User(Base):
     hashed_password = Column(String, nullable=False)
     # Administrator of the user's *own* entity; there is no platform-wide role.
     is_admin = Column(Boolean, nullable=False, default=False, server_default="false")
+    full_name = Column(String, nullable=False)
+    # Workflow roles ('gestor', 'analista', 'comite_credito', ...) matched against
+    # step assignees and reviewers.
+    roles = Column(ARRAY(String), nullable=False, default=list, server_default="{}")
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
     # Bumped by logout-all; tokens carry it as `ver`.
     token_version = Column(Integer, nullable=False, default=0, server_default="0")

@@ -46,7 +46,7 @@ async def test_login_ok_sets_cookies(client):
     assert "httponly" in find_cookie(response, API_COOKIE).lower()
     assert "httponly" not in find_cookie(response, CSRF_COOKIE).lower()
     body = response.json()
-    assert set(body) == {"id", "email", "is_admin", "entity_id", "entity_name"}
+    assert set(body) == {"id", "email", "full_name", "roles", "is_admin", "entity_id", "entity_name"}
     assert body["email"] == user["email"]
     assert body["entity_id"] == user["entity_id"]
 
@@ -146,6 +146,8 @@ async def test_register_entity_creates_admin_session(client):
     me = await client.get("/api/auth/me")
     assert me.status_code == 200
     assert me.json()["entity_id"] == user["entity_id"]
+    catalog = await client.get("/api/document-types")
+    assert catalog.status_code == 200 and len(catalog.json()) == 15
 
 
 async def test_register_entity_duplicate_email_rolls_back(client):

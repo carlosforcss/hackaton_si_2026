@@ -16,6 +16,8 @@ from app.utils.security import (
 )
 
 NormalizedEmail = Annotated[EmailStr, AfterValidator(normalize_email)]
+FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+RoleKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,62}$")]
 EntityName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
@@ -43,6 +45,7 @@ class UserLogin(BaseModel):
 class EntityRegister(_NewPassword):
     entity_name: EntityName
     email: NormalizedEmail
+    full_name: FullName | None = None
 
 
 class UserCreate(_NewPassword):
@@ -50,11 +53,15 @@ class UserCreate(_NewPassword):
     # from the calling administrator.
     email: NormalizedEmail
     is_admin: bool = False
+    full_name: FullName | None = None
+    roles: list[RoleKey] = Field(default_factory=list, max_length=20)
 
 
 class UserRead(BaseModel):
     id: int
     email: str
+    full_name: str
+    roles: list[str]
     is_admin: bool
     entity_id: int
     entity_name: str
