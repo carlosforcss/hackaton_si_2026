@@ -83,6 +83,10 @@ input.designer-column-name:focus-visible { background: var(--surface); }
 .designer-column-tools { gap: 0; flex: none; }
 .designer-column-body { display: grid; gap: var(--s-2); min-height: 48px; }
 .designer-column-empty { padding: var(--s-3); text-align: center; border: 1px dashed var(--line-strong); border-radius: var(--r-card); }
+.designer-step-remove { position: absolute; top: var(--s-2); right: var(--s-2); opacity: 0; transition: opacity var(--d-fast) var(--ease); }
+.designer-step-slot:hover .designer-step-remove,
+.designer-step-slot:focus-within .designer-step-remove { opacity: 1; }
+@media (hover: none) { .designer-step-remove { opacity: 1; } }
 .designer-step-slot { position: relative; }
 .designer-step-slot .step-card { background: var(--surface); }
 .designer-step-dragging { opacity: 0.4; }

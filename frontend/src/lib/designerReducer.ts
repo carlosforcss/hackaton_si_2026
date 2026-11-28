@@ -56,6 +56,7 @@ export type DesignerAction =
   | { type: "addStep"; kind: StepKind; name: string; stage?: string; index?: number }
   | { type: "updateStep"; key: string; patch: Partial<Omit<FlowStep, "key">> }
   | { type: "removeStep"; key: string }
+  | { type: "removeSteps"; keys: string[] }
   | { type: "moveStep"; key: string; toStage?: string; toIndex: number }
   | { type: "addRequirement"; requirement: Omit<Requirement, "key"> }
   | { type: "updateRequirement"; key: string; patch: Partial<Omit<Requirement, "key">> }
@@ -145,6 +146,8 @@ export function designerReducer(state: FlowDefinition, action: DesignerAction): 
         ...state,
         steps: state.steps.map((step) => (step.key === action.key ? { ...step, ...action.patch } : step)),
       };
+    case "removeSteps":
+      return action.keys.reduce((current, key) => designerReducer(current, { type: "removeStep", key }), state);
     case "removeStep":
       return {
         ...state,
