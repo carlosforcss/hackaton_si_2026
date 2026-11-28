@@ -57,6 +57,7 @@ export const console = {
   "newCase.description": "Elija el flujo y a quién pertenece el expediente.",
   "newCase.type": "Flujo",
   "newCase.typePlaceholder": "Seleccione un flujo",
+  "newCase.party.choose": "Elija una parte",
   "newCase.noTypes": "Aún no hay flujos publicados. Publique uno para poder abrir expedientes.",
   "newCase.noTypes.action": "Ir a Flujos",
   "newCase.loadError": "No pudimos cargar los flujos y las partes. Intente de nuevo.",

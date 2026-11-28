@@ -17,7 +17,7 @@ import { isNumericField, parseFieldValue } from "../../lib/fieldValues";
 import { fetchPartyDetail } from "../../lib/parties";
 import { toast } from "../../lib/toast";
 import { errorText } from "../errorMessage";
-import { Button, EmptyState, Field, Input, Select, Sheet, Skeleton } from "../ui";
+import { Button, Combobox, EmptyState, Field, Input, Select, Sheet, Skeleton } from "../ui";
 
 type PartyKind = Party["kind"];
 
@@ -238,14 +238,15 @@ export function NewCaseSheet({ open, onOpenChange, partyId }: Props) {
         <form id={FORM_ID} className="con-form" noValidate onSubmit={handleSubmit}>
           <Field label={t("newCase.type")} required error={errors.type}>
             {(control) => (
-              <Select {...control} value={typeId} onChange={(event) => setTypeId(event.target.value)}>
-                <option value="">{t("newCase.typePlaceholder")}</option>
-                {types.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </Select>
+              <Combobox
+                id={control.id}
+                aria-describedby={control["aria-describedby"]}
+                aria-invalid={control["aria-invalid"]}
+                value={typeId}
+                onValueChange={setTypeId}
+                placeholder={t("newCase.typePlaceholder")}
+                options={types.map((item) => ({ value: item.id, label: item.name }))}
+              />
             )}
           </Field>
 
@@ -324,24 +325,26 @@ function PartyChoice({
       </legend>
       <Field label={t("newCase.party.existing")} helper={t("newCase.party.accepts", { kinds })} error={selectError}>
         {(control) => (
-          <Select
-            {...control}
+          <Combobox
+            id={control.id}
+            aria-describedby={control["aria-describedby"]}
+            aria-invalid={control["aria-invalid"]}
+            placeholder={t("newCase.party.choose")}
             value={choice.mode === "existing" ? choice.partyId : choice.mode === "new" ? NEW_PARTY : ""}
-            onChange={(event) => {
-              const value = event.target.value;
+            onValueChange={(value) => {
               if (value === "") onChange({ mode: "none", partyId: "" });
               else if (value === NEW_PARTY) onChange({ mode: "new", partyId: "" });
               else onChange({ mode: "existing", partyId: value });
             }}
-          >
-            {!required && <option value="">{t("newCase.party.unassigned")}</option>}
-            <option value={NEW_PARTY}>{t("newCase.party.create")}</option>
-            {parties.map((party) => (
-              <option key={party.id} value={party.id}>
-                {party.tax_id ? t("newCase.party.option", { name: party.legal_name, taxId: party.tax_id }) : party.legal_name}
-              </option>
-            ))}
-          </Select>
+            options={[
+              ...(required ? [] : [{ value: "", label: t("newCase.party.unassigned") }]),
+              { value: NEW_PARTY, label: t("newCase.party.create") },
+              ...parties.map((party) => ({
+                value: party.id,
+                label: party.tax_id ? t("newCase.party.option", { name: party.legal_name, taxId: party.tax_id }) : party.legal_name,
+              })),
+            ]}
+          />
         )}
       </Field>
       {choice.mode === "new" && (

@@ -1,8 +1,11 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Command } from "cmdk";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { t } from "../../i18n";
+
+/** Below this many options the search box is noise. */
+const SEARCH_FROM = 7;
 
 type Props = {
   id?: string;
@@ -25,14 +28,16 @@ export function Combobox({ id, value, onValueChange, options, freeText, placehol
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger asChild>
         <button id={id} type="button" role="combobox" aria-expanded={open} className="control control-select combobox-trigger" {...aria}>
-          <span className={current || value ? undefined : "ink-3"}>{current?.label ?? (value || placeholder)}</span>
+          <span className={current && value !== "" ? "combobox-value" : "combobox-value ink-3"}>{current?.label ?? (value || placeholder)}</span>
           <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" />
         </button>
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content className="popover combobox-content" align="start" sideOffset={4}>
           <Command shouldFilter>
-            <Command.Input value={query} onValueChange={setQuery} className="control" placeholder={t("common.search")} />
+            {(freeText || options.length > SEARCH_FROM) && (
+              <Command.Input value={query} onValueChange={setQuery} className="control" placeholder={t("common.search")} />
+            )}
             <Command.List className="combobox-list">
               <Command.Empty className="combobox-empty ink-3">{t("common.noResults")}</Command.Empty>
               {options.map((option) => (
@@ -46,7 +51,8 @@ export function Combobox({ id, value, onValueChange, options, freeText, placehol
                     setQuery("");
                   }}
                 >
-                  {option.label}
+                  <span>{option.label}</span>
+                  {option.value === value && <Check size={16} strokeWidth={1.75} aria-hidden="true" />}
                 </Command.Item>
               ))}
               {freeText && query.trim() && !options.some((option) => option.value === query.trim()) && (
