@@ -167,9 +167,14 @@ async def _catalog(db: AsyncSession, entity_id: int) -> list[dict]:
     )
 
 
-async def definition_errors(db: AsyncSession, entity_id: int, definition: dict) -> list[str]:
-    """Schema + graph validation against the entity's catalog, plus `when` support."""
-    errors = validate(definition, await _catalog(db, entity_id))
+async def definition_errors(
+    db: AsyncSession, entity_id: int, definition: dict, extra_catalog: list[dict] | None = None
+) -> list[str]:
+    """Schema + graph validation against the entity's catalog, plus `when` support.
+
+    `extra_catalog` adds document types that do not exist yet (agent plans)."""
+    catalog_rows = [*await _catalog(db, entity_id), *(extra_catalog or [])]
+    errors = validate(definition, catalog_rows)
     if not errors:
         for owner in [*definition.get("steps", []), *definition.get("requirements", [])]:
             if "when" in owner:
@@ -249,7 +254,7 @@ async def _case_type(db: AsyncSession, user: User, case_type_id: UUID) -> dict:
 
 async def create_case_type(
     db: AsyncSession, user: User, *, key: str, folio_prefix: str, definition: dict,
-    changelog: str | None,
+    changelog: str | None, authored_by: str = "user",
 ) -> dict:
     await validated_definition(db, user.entity_id, definition)
     try:
@@ -269,13 +274,14 @@ async def create_case_type(
     except IntegrityError as exc:
         await db.rollback()
         raise ApiError(409, "case_type.key_taken", "Case type key already exists") from exc
-    version = await _insert_version(db, user, case_type_id, definition, changelog)
+    version = await _insert_version(db, user, case_type_id, definition, changelog, authored_by)
     await db.commit()
     return {"id": case_type_id, "key": key, "version": _summary(version, with_definition=False)}
 
 
 async def _insert_version(
-    db: AsyncSession, user: User, case_type_id: UUID, definition: dict, changelog: str | None
+    db: AsyncSession, user: User, case_type_id: UUID, definition: dict, changelog: str | None,
+    authored_by: str = "user",
 ) -> dict:
     number = (
         await scalar(
@@ -287,14 +293,16 @@ async def _insert_version(
     version_id = await scalar(
         db,
         """
-        INSERT INTO case_type_versions (case_type_id, version, definition, author_user_id, changelog)
-        VALUES (:t, :v, CAST(:d AS jsonb), :u, :c) RETURNING id
+        INSERT INTO case_type_versions
+            (case_type_id, version, definition, author_user_id, changelog, authored_by)
+        VALUES (:t, :v, CAST(:d AS jsonb), :u, :c, CAST(:by AS authored_by)) RETURNING id
         """,
         t=case_type_id,
         v=number,
         d=jdump(definition),
         u=user.id,
         c=changelog,
+        by=authored_by,
     )
     found = await row(db, _VERSION_SELECT + " WHERE v.id = :id", id=version_id)
     assert found is not None

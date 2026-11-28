@@ -120,7 +120,7 @@ function WizardInner({ step: initialStep }: { step: OnboardingStep }) {
         </nav>
         <div className="onb-rail-note stack-3">
           <p className="t-small ink-2">{t("onboarding.saved")}</p>
-          <Button variant="ghost" size="compact" href="/pendientes">
+          <Button variant="ghost" size="compact" href="/inicio">
             {t("onboarding.exit")}
           </Button>
         </div>

@@ -128,6 +128,16 @@ function ColumnView({
         ) : (
           <h3 className="t-ui designer-column-name">{t("designer.canvas.noStage")}</h3>
         )}
+        {!stage && !readOnly && (
+          <div className="row designer-column-tools">
+            <IconButton
+              icon={Trash2}
+              size="compact"
+              label={t("designer.canvas.noStageRemove")}
+              onClick={() => onRemove({ type: "removeSteps", keys: column.steps.map((step) => step.key) }, t("designer.toast.unstagedRemoved"))}
+            />
+          </div>
+        )}
         {stage && !readOnly && (
           <div className="row designer-column-tools">
             <IconButton
@@ -158,6 +168,15 @@ function ColumnView({
           <div key={step.key} className="designer-step-slot">
             {line === index && <div className="designer-drop-line" aria-hidden="true" />}
             {children(step, index)}
+            {!readOnly && (
+              <IconButton
+                className="designer-step-remove"
+                icon={Trash2}
+                size="compact"
+                label={t("designer.canvas.stepRemove", { name: step.name || step.key })}
+                onClick={() => onRemove({ type: "removeStep", key: step.key }, t("designer.toast.stepRemoved", { name: step.name }))}
+              />
+            )}
           </div>
         ))}
         {line === column.steps.length && <div className="designer-drop-line" aria-hidden="true" />}

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { t } from "../../i18n";
 import { BLANK_TEMPLATE_KEY, blankDefinition } from "../../lib/flowTemplates";
 import { fetchFlowTemplates, type FlowTemplate } from "../../lib/flows";
-import { Button, Check, Skeleton, StatusBadge } from "../ui";
+import { Button, Check, Skeleton } from "../ui";
 
 /** Server templates, cached under the key every screen shares. */
 export function useFlowTemplates() {
@@ -107,12 +107,7 @@ export function TemplatePicker({ value, onChange, templates }: Props) {
   );
 }
 
-/** The agent entry point is not built yet: shown disabled so the layout is final. */
+/** Entry point to the agent home: describe the trámite in chat instead of picking a template. */
 export function AssistantTeaser() {
-  return (
-    <div className="assistant-teaser">
-      <Button disabled>{t("designer.assistant.label")}</Button>
-      <StatusBadge kind="flow" value="draft" tone="neutral" label={t("common.comingSoon")} />
-    </div>
-  );
+  return <Button href="/inicio">{t("designer.assistant.label")}</Button>;
 }

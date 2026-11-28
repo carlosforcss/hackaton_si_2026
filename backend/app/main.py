@@ -9,7 +9,7 @@ from sqlalchemy import text
 from app import cache, mongo
 from app.database import engine
 from app.errors import install_error_handlers
-from app.routers import access, auth, cases, catalog, public, users
+from app.routers import access, agent as agent_router, auth, cases, catalog, public, users
 from app.utils.correlation import CorrelationIdMiddleware
 
 logger = logging.getLogger("app.main")
@@ -41,6 +41,7 @@ app.include_router(access.router, prefix="/api")
 app.include_router(catalog.router, prefix="/api")
 app.include_router(cases.router, prefix="/api")
 app.include_router(public.router, prefix="/api")
+app.include_router(agent_router.router, prefix="/api")
 
 
 async def _check_postgres() -> None:

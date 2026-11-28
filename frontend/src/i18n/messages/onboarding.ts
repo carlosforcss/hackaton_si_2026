@@ -133,7 +133,7 @@ export const onboarding = {
   "onboarding.resumen.flowNone": "Sin flujo",
   "onboarding.resumen.next": "Siguiente: publicar su flujo e invitar a su equipo.",
   "onboarding.resumen.editFlow": "Abrir el flujo",
-  "onboarding.resumen.finish": "Ir a Pendientes",
+  "onboarding.resumen.finish": "Ir a Inicio",
   "onboarding.resumen.eyebrow": "Configuración inicial",
   "onboarding.resumen.none": "—",
 

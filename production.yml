@@ -29,6 +29,8 @@ x-backend: &backend
     # proxy's address.
     TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:?TRUSTED_PROXY_HOPS is required}
     WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1}
   read_only: true
   tmpfs:
     - /tmp

@@ -121,3 +121,25 @@ class ContactCreate(BaseModel):
         if not (self.email or self.phone):
             raise ValueError("Email or phone is required")
         return self
+
+
+class AgentMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
+
+
+class AgentConversation(BaseModel):
+    messages: Annotated[list[AgentMessage], Field(min_length=1, max_length=24)]
+
+
+class AgentInterview(AgentConversation):
+    @model_validator(mode="after")
+    def ends_with_user(self) -> "AgentInterview":
+        if self.messages[-1].role != "user":
+            raise ValueError("The last message must come from the user")
+        return self
+
+
+class AgentPlanRequest(AgentConversation):
+    previous_plan_id: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")] | None = None
+    feedback: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] | None = None

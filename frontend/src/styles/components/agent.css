@@ -1,0 +1,49 @@
+/* Agent home (/inicio): conversation, plan review and result. */
+.agent-page { display: grid; gap: var(--s-5); }
+.agent-column { width: 100%; max-width: 720px; }
+
+/* Conversation */
+.agent-log {
+  display: grid; gap: var(--s-3); align-content: start;
+  max-height: min(60vh, 560px); overflow-y: auto; padding: var(--s-1);
+}
+.agent-log:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: var(--r-card); }
+.agent-msg { display: flex; }
+.agent-msg[data-role="user"] { justify-content: flex-end; }
+.agent-bubble {
+  max-width: 85%; padding: var(--s-3) var(--s-4); border-radius: var(--r-card);
+  white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink);
+}
+.agent-msg[data-role="assistant"] .agent-bubble { background: var(--surface-sunken); }
+.agent-msg[data-role="user"] .agent-bubble { background: var(--brand-soft); }
+
+.agent-starters { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.agent-composer { display: grid; }
+.agent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.agent-planning { padding: var(--s-4) 0; }
+
+/* Review */
+.agent-review { display: grid; }
+.agent-section { display: grid; gap: var(--s-4); }
+.agent-cell { display: grid; gap: var(--s-1); justify-items: start; }
+.agent-narrative { margin: 0; padding-left: var(--s-5); display: grid; gap: var(--s-2); list-style: decimal; }
+.agent-existing { display: grid; gap: var(--s-2); }
+.agent-chips { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+.agent-stage { display: grid; }
+.agent-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6); align-items: start; }
+.agent-list { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.agent-list > li {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2);
+  padding: var(--s-2) 0; border-bottom: 1px solid var(--line);
+}
+.agent-role-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.agent-footer { padding-top: var(--s-4); border-top: 1px solid var(--line); }
+.agent-revise { max-width: 720px; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface-sunken); }
+
+/* Result */
+.agent-result { display: grid; }
+
+@media (max-width: 767px) {
+  .agent-bubble { max-width: 100%; }
+  .agent-lists { grid-template-columns: 1fr; gap: var(--s-5); }
+}

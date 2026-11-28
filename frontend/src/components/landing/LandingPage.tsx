@@ -38,7 +38,7 @@ function HeroTitle() {
   );
 }
 
-/** Header and hero buttons: one "Ir a Pendientes" when there is a session, else Entrar and Solicitar acceso. */
+/** Header and hero buttons: one "Ir a Inicio" when there is a session, else Entrar and Solicitar acceso. */
 function Header({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="landing-header">
@@ -56,8 +56,8 @@ function Header({ signedIn }: { signedIn: boolean }) {
         </nav>
         <div className="landing-header__actions">
           {signedIn ? (
-            <Button variant="primary" href="/pendientes">
-              {t("landing.header.pending")}
+            <Button variant="primary" href="/inicio">
+              {t("landing.header.home")}
             </Button>
           ) : (
             <>
@@ -97,8 +97,8 @@ function Landing() {
               <p className="landing-lede">{t("landing.hero.subtitle")}</p>
               <div className="row-wrap landing-hero__actions">
                 {signedIn ? (
-                  <Button variant="primary" size="large" href="/pendientes" icon={ArrowRight}>
-                    {t("landing.header.pending")}
+                  <Button variant="primary" size="large" href="/inicio" icon={ArrowRight}>
+                    {t("landing.header.home")}
                   </Button>
                 ) : (
                   <Button variant="primary" size="large" href="/crear-cuenta" icon={ArrowRight}>
@@ -248,8 +248,8 @@ function Landing() {
               <p className="landing-lede">{t("landing.cta.body")}</p>
               <div className="row-wrap">
                 {signedIn ? (
-                  <Button variant="primary" size="large" href="/pendientes" icon={ArrowRight}>
-                    {t("landing.header.pending")}
+                  <Button variant="primary" size="large" href="/inicio" icon={ArrowRight}>
+                    {t("landing.header.home")}
                   </Button>
                 ) : (
                   <>

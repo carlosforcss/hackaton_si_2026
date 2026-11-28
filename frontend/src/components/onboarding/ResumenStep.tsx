@@ -52,7 +52,7 @@ export function ResumenStep({ userId, go }: StepProps) {
 
   function finish() {
     updateProgress(userId, { done: true });
-    window.location.assign("/pendientes");
+    window.location.assign("/inicio");
   }
 
   return (

@@ -17,6 +17,7 @@ from app.config import SECRET_KEY, TRUSTED_PROXY_HOPS
 from app.errors import ApiError
 
 # (limit, window_seconds)
+AGENT_USER = (40, 60 * 60)
 LOGIN_ACCOUNT = (10, 15 * 60)
 LOGIN_IP = (50, 15 * 60)
 REDEEM_IP = (30, 10 * 60)

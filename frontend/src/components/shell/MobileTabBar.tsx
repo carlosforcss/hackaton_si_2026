@@ -7,8 +7,8 @@ import { Avatar, Button, Icon, SegmentedControl, Sheet } from "../ui";
 import { MAIN_NAV, SETTINGS_NAV, isActive } from "./nav";
 import { useLogout, useThemePreference } from "./useSession";
 
-const TABS = MAIN_NAV.slice(0, 2);
-const OTHER = [...MAIN_NAV.slice(2), SETTINGS_NAV];
+const TABS = MAIN_NAV.slice(0, 3);
+const OTHER = [...MAIN_NAV.slice(3), SETTINGS_NAV];
 
 type Props = { pathname: string; user: User | null | undefined; onSearch: () => void };
 

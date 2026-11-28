@@ -27,7 +27,7 @@ function Item({ item, pathname, collapsed }: { item: NavItem; pathname: string; 
 export function Sidebar({ pathname, collapsed, canToggle, onToggle }: Props) {
   return (
     <aside className="sidebar">
-      <a href="/pendientes" className="sidebar-brand" aria-label={BRAND_NAME}>
+      <a href="/inicio" className="sidebar-brand" aria-label={BRAND_NAME}>
         {collapsed ? BRAND_NAME.charAt(0) : BRAND_NAME}
       </a>
       <nav className="sidebar-nav" aria-label={t("shell.nav.label")}>

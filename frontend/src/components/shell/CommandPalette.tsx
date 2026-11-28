@@ -81,6 +81,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
   const matches = (text: string) => needle === "" || normalize(text).includes(needle);
 
   const actions: { id: string; label: string; run: () => void }[] = [
+    { id: "agent", label: t("shell.palette.action.agent"), run: () => go("/inicio") },
     { id: "open-case", label: t("shell.palette.action.openCase"), run: () => go("/expedientes?nuevo=1") },
     { id: "create-flow", label: t("shell.palette.action.createFlow"), run: () => go("/flujos/nuevo") },
     { id: "go-pending", label: t("shell.palette.action.goPending"), run: () => go("/pendientes") },

@@ -53,6 +53,12 @@ describe("designerReducer", () => {
     expect(next.steps[1].depends_on).toEqual(["dos"]);
   });
 
+  it("removes several steps at once and cleans dependencies on all of them", () => {
+    const next = designerReducer(base(), { type: "removeSteps", keys: ["uno", "dos"] });
+    expect(next.steps.map((s) => s.key)).toEqual(["tres"]);
+    expect(next.steps[0].depends_on).toEqual([]);
+  });
+
   it("removes a requirement from fulfills and sources", () => {
     const withSource = designerReducer(base(), {
       type: "updateField", key: "puesto", patch: { sources: [{ requirement: "ine" }] },

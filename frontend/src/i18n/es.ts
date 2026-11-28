@@ -2,6 +2,7 @@
 // and backend error codes resolve as `errors.<code>`. One file per area under ./messages;
 // later spreads win on duplicate keys. Mock fixture data is NOT copy: it lives in src/mocks.
 import { BRAND_NAME } from "../lib/brand";
+import { agent } from "./messages/agent";
 import { auth } from "./messages/auth";
 import { caseDetail } from "./messages/caseDetail";
 import { console as consoleMessages } from "./messages/console";
@@ -32,5 +33,6 @@ export const es = {
   ...consoleMessages,
   ...caseDetail,
   ...portal,
+  ...agent,
   "app.name": BRAND_NAME,
 } as const;

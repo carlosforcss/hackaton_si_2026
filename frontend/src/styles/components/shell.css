@@ -102,7 +102,7 @@
   .shell-content[data-width="full"] { padding: 0 0 var(--topbar-h); }
   .page-header { flex-direction: column; }
   .tabbar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr);
     height: var(--topbar-h); background: var(--surface); border-top: 1px solid var(--line);
   }
   .tabbar-item {

@@ -47,7 +47,7 @@ export function logoutAll(): Promise<void> {
 }
 
 /** Post-login destination from `?next=`: only same-origin absolute paths are honored. */
-export function safeNext(value: string | null | undefined, fallback = "/pendientes"): string {
+export function safeNext(value: string | null | undefined, fallback = "/inicio"): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback;
   return value;
 }
