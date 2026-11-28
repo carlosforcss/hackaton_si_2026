@@ -12,7 +12,6 @@ import { TopBar } from "./TopBar";
 import { usePathname } from "./usePathname";
 
 const SIDEBAR_KEY = "folio.sidebar";
-type Preference = "collapsed" | "expanded" | null;
 
 type Props = {
   children: ReactNode;
@@ -20,32 +19,14 @@ type Props = {
   width?: "list" | "form" | "full";
 };
 
-function readPreference(): Preference {
-  const stored = localStorage.getItem(SIDEBAR_KEY);
-  return stored === "collapsed" || stored === "expanded" ? stored : null;
-}
-
-/** Viewport width bucket: narrow < 1024 forces the collapsed rail, medium < 1280 collapses by default. */
-function useViewportWidth(): number {
-  const [width, setWidth] = useState(1440);
-  useEffect(() => {
-    const update = () => setWidth(window.innerWidth);
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-  return width;
-}
-
 export function AppShell({ children, width = "list" }: Props) {
   const me = useMe();
   const pathname = usePathname();
-  const viewport = useViewportWidth();
-  const [preference, setPreference] = useState<Preference>(null);
+  const [collapsed, setCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
-  useEffect(() => setPreference(readPreference()), []);
+  useEffect(() => setCollapsed(localStorage.getItem(SIDEBAR_KEY) === "collapsed"), []);
 
   useEffect(() => {
     if (me.data === null) {
@@ -53,13 +34,11 @@ export function AppShell({ children, width = "list" }: Props) {
     }
   }, [me.data]);
 
-  const autoCollapsed = viewport < 1280;
-  const collapsed = viewport < 1024 || (preference ? preference === "collapsed" : autoCollapsed);
-
   function toggleSidebar() {
-    const next: Preference = collapsed ? "expanded" : "collapsed";
-    localStorage.setItem(SIDEBAR_KEY, next);
-    setPreference(next);
+    const next = !collapsed;
+    localStorage.setItem(SIDEBAR_KEY, next ? "collapsed" : "expanded");
+    document.documentElement.dataset.sidebar = next ? "collapsed" : "expanded";
+    setCollapsed(next);
   }
 
   useHotkeys({
@@ -81,9 +60,9 @@ export function AppShell({ children, width = "list" }: Props) {
         <a href="#contenido" className="skip-link">
           {t("shell.skip")}
         </a>
-        <Sidebar pathname={pathname} collapsed={collapsed} canToggle={viewport >= 1024} onToggle={toggleSidebar} />
+        <Sidebar pathname={pathname} collapsed={collapsed} />
         <div className="shell-body">
-          <TopBar user={me.data} onSearch={api.openPalette} />
+          <TopBar user={me.data} onSearch={api.openPalette} collapsed={collapsed} onToggleSidebar={toggleSidebar} />
           <main id="contenido" tabIndex={-1} className="shell-content" data-width={width}>
             {children}
           </main>

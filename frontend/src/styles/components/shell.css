@@ -1,6 +1,6 @@
 /* App shell: sidebar, top bar, content column, mobile tab bar, command palette, page header */
 .shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100vh; }
-.shell[data-collapsed="true"] { --sidebar-w: 64px; }
+.shell[data-collapsed="true"], html[data-sidebar="collapsed"] .shell { --sidebar-w: 64px; }
 
 .sidebar {
   position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
@@ -41,6 +41,7 @@
 .topbar-search:hover { border-color: var(--line-strong); }
 .topbar-search-text { flex: 1; text-align: left; }
 .topbar-search-icon { display: none; }
+.topbar-menu { flex: none; }
 .topbar-org { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 .org-skeleton { display: inline-block; width: 120px; height: 16px; }
 .avatar-button { display: inline-flex; padding: 0; border: 0; background: transparent; border-radius: 9999px; cursor: pointer; }
@@ -93,7 +94,7 @@
 
 @media (max-width: 767px) {
   .shell, .shell[data-collapsed="true"] { grid-template-columns: minmax(0, 1fr); }
-  .sidebar { display: none; }
+  .sidebar, .topbar-menu { display: none; }
   .topbar { padding: 0 var(--s-4); }
   .topbar-search, .topbar-user { display: none; }
   .topbar-search-icon { display: inline-flex; }

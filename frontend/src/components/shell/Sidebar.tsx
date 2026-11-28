@@ -1,10 +1,9 @@
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { t } from "../../i18n";
 import { BRAND_NAME } from "../../lib/brand";
-import { Icon, IconButton, Tooltip } from "../ui";
+import { Icon, Tooltip } from "../ui";
 import { MAIN_NAV, SETTINGS_NAV, isActive, type NavItem } from "./nav";
 
-type Props = { pathname: string; collapsed: boolean; canToggle: boolean; onToggle: () => void };
+type Props = { pathname: string; collapsed: boolean };
 
 function Item({ item, pathname, collapsed }: { item: NavItem; pathname: string; collapsed: boolean }) {
   const active = isActive(pathname, item.href);
@@ -24,7 +23,7 @@ function Item({ item, pathname, collapsed }: { item: NavItem; pathname: string; 
   );
 }
 
-export function Sidebar({ pathname, collapsed, canToggle, onToggle }: Props) {
+export function Sidebar({ pathname, collapsed }: Props) {
   return (
     <aside className="sidebar">
       <a href="/inicio" className="sidebar-brand" aria-label={BRAND_NAME}>
@@ -42,15 +41,6 @@ export function Sidebar({ pathname, collapsed, canToggle, onToggle }: Props) {
           <li>
             <Item item={SETTINGS_NAV} pathname={pathname} collapsed={collapsed} />
           </li>
-          {canToggle && (
-            <li>
-              <IconButton
-                icon={collapsed ? PanelLeftOpen : PanelLeftClose}
-                label={t(collapsed ? "shell.sidebar.expand" : "shell.sidebar.collapse")}
-                onClick={onToggle}
-              />
-            </li>
-          )}
         </ul>
       </nav>
     </aside>

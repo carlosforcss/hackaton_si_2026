@@ -26,6 +26,7 @@ const { title } = Astro.props;
           if (!theme) theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           document.documentElement.dataset.theme = theme;
           if (localStorage.getItem("folio.density") === "compact") document.documentElement.dataset.density = "compact";
+          if (localStorage.getItem("folio.sidebar") === "collapsed") document.documentElement.dataset.sidebar = "collapsed";
         } catch (e) {}
       })();
     </script>
