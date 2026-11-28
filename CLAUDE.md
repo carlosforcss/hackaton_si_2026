@@ -54,6 +54,7 @@ Spec: `docs/UI_SPEC.md` (visual and copy brief). Astro static + React islands, p
 - Routes: `/` landing, `/entrar`, `/crear-cuenta`, `/verificar`, `/recuperar`, `/bienvenida/<paso>`, `/pendientes`, `/expedientes` (`?nuevo=1` opens the new-case sheet), `/flujos`, `/flujos/nuevo`, `/documentos`, `/partes`, `/equipo`, `/ajustes`, `/sistema`, `/acceso`.
 - **Mock layer** (`src/mocks`, versioned localStorage, prefix `folio.mock.`): email codes, recovery, magic link, org profile (logo/color/slug), onboarding progress, team and participant invitations, presence (BroadcastChannel), holiday overrides. Mocks never run where a real endpoint exists, and every screen using one shows `<MockNotice/>`.
 - i18n: flat catalog split per area in `src/i18n/messages/*.ts` (spread in `i18n/es.ts`); brand name from `lib/brand.ts`. Timestamps render in `America/Mexico_City` (`lib/format.ts`) so prerendered HTML matches the browser.
+- Landing (`/`): `components/landing/LandingPage.tsx` composes `HeroDemo`, `Sandbox`, `ChainDemo`, the embedded `Portal`, plus decorative `Folio` (section marks) and `Seal` (stamped once on first view); styles in `styles/components/landing.css`. Treatment is described in `docs/UI_SPEC.md` §12.1.
 - Constancias (acuse, cierre, integridad) are the `Constancia` component printed with the browser's print-to-PDF; no server-side PDF.
 - Docker VM is small (~1.9 GB): never run several `npm run build`/`tsc` runs concurrently.
 

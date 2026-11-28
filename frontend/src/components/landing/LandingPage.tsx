@@ -1,16 +1,42 @@
+import { ArrowRight, Fingerprint, Link2, Smartphone } from "lucide-react";
 import { t } from "../../i18n";
 import { BRAND_NAME } from "../../lib/brand";
 import { useMe } from "../../lib/useMe";
 import { USE_CASES } from "../../mocks/useCases";
 import { Providers } from "../Providers";
 import { Portal } from "../portal/Portal";
-import { Button } from "../ui";
+import { Button, Icon } from "../ui";
 import { ChainDemo } from "./ChainDemo";
+import { Folio } from "./Folio";
 import { HeroDemo } from "./HeroDemo";
 import { Sandbox } from "./Sandbox";
+import { Seal } from "./Seal";
 
 const HOW_STEPS = [1, 2, 3] as const;
 const SECURITY_ITEMS = [1, 2, 3, 4] as const;
+const STRIP_ITEMS = [
+  { key: 1, icon: Fingerprint },
+  { key: 2, icon: Link2 },
+  { key: 3, icon: Smartphone },
+] as const;
+
+/** The «quoted» phrase of the headline gets the highlighter stroke; the rest stays plain. */
+function HeroTitle() {
+  const parts = t("landing.hero.title").split(/(«[^»]+»)/);
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.startsWith("«") ? (
+          <span className="landing-display__mark" key={index}>
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
 
 /** Header and hero buttons: one "Ir a Pendientes" when there is a session, else Entrar and Solicitar acceso. */
 function Header({ signedIn }: { signedIn: boolean }) {
@@ -18,6 +44,9 @@ function Header({ signedIn }: { signedIn: boolean }) {
     <header className="landing-header">
       <div className="landing-container landing-header__bar">
         <a className="landing-wordmark" href="/" aria-label={t("landing.home", { name: BRAND_NAME })}>
+          <span className="landing-wordmark__mark" aria-hidden="true">
+            {BRAND_NAME.charAt(0)}
+          </span>
           {BRAND_NAME}
         </a>
         <nav className="landing-nav" aria-label={t("landing.nav.label")}>
@@ -58,20 +87,21 @@ function Landing() {
       <Header signedIn={signedIn} />
 
       <main id="contenido">
-        <section className="landing-section landing-hero" aria-labelledby="hero-title">
+        <section className="landing-hero" aria-labelledby="hero-title">
           <div className="landing-container landing-hero__grid">
-            <div className="landing-hero__copy stack-5">
-              <h1 className="t-display" id="hero-title">
-                {t("landing.hero.title")}
+            <div className="landing-hero__copy">
+              <Folio n={1} />
+              <h1 className="landing-display" id="hero-title">
+                <HeroTitle />
               </h1>
-              <p className="t-body-lg ink-2">{t("landing.hero.subtitle")}</p>
-              <div className="row-wrap">
+              <p className="landing-lede">{t("landing.hero.subtitle")}</p>
+              <div className="row-wrap landing-hero__actions">
                 {signedIn ? (
-                  <Button variant="primary" size="large" href="/pendientes">
+                  <Button variant="primary" size="large" href="/pendientes" icon={ArrowRight}>
                     {t("landing.header.pending")}
                   </Button>
                 ) : (
-                  <Button variant="primary" size="large" href="/crear-cuenta">
+                  <Button variant="primary" size="large" href="/crear-cuenta" icon={ArrowRight}>
                     {t("landing.hero.primary")}
                   </Button>
                 )}
@@ -79,22 +109,38 @@ function Landing() {
                   {t("landing.hero.secondary")}
                 </Button>
               </div>
+              <Seal className="landing-hero__seal" size={132} />
             </div>
-            <HeroDemo />
+            <div className="hero-stage">
+              <HeroDemo />
+            </div>
+          </div>
+          <div className="landing-container">
+            <ul className="landing-strip" aria-label={t("landing.strip.label")}>
+              {STRIP_ITEMS.map(({ key, icon }) => (
+                <li className="landing-strip__item" key={key}>
+                  <Icon icon={icon} />
+                  <span>{t(`landing.strip.${key}` as const)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
         <Sandbox />
 
         <section className="landing-section" id="como-funciona" aria-labelledby="how-title">
-          <div className="landing-container">
-            <h2 className="t-h1" id="how-title">
-              {t("landing.how.title")}
-            </h2>
-            <ol className="how-list">
+          <div className="landing-container stack-6">
+            <div className="landing-heading">
+              <Folio n={3} />
+              <h2 className="landing-h2" id="how-title">
+                {t("landing.how.title")}
+              </h2>
+            </div>
+            <ol className="how-steps">
               {HOW_STEPS.map((n) => (
-                <li className="how-list__item" key={n}>
-                  <span className="how-list__number num" aria-hidden="true">
+                <li className="how-steps__item" key={n}>
+                  <span className="how-steps__number num" aria-hidden="true">
                     {n}
                   </span>
                   <div className="stack-2">
@@ -107,40 +153,48 @@ function Landing() {
           </div>
         </section>
 
-        <section className="landing-section" id="tipos" aria-labelledby="cases-title">
-          <div className="landing-container stack-5">
-            <div className="stack-2">
-              <h2 className="t-h1" id="cases-title">
+        <section className="landing-section landing-section--sunken" id="tipos" aria-labelledby="cases-title">
+          <div className="landing-container landing-cases">
+            <div className="landing-cases__intro stack-4">
+              <Folio n={4} />
+              <h2 className="landing-h2" id="cases-title">
                 {t("landing.cases.title")}
               </h2>
-              <p className="t-body ink-2">{t("landing.cases.intro")}</p>
+              <p className="t-body-lg ink-2">{t("landing.cases.intro")}</p>
+              <p className="t-ui ink-2">{t("landing.cases.more")}</p>
             </div>
-            <dl className="use-cases">
+            <div className="landing-cases__folders">
               {USE_CASES.map((useCase) => (
-                <div className="use-cases__row" key={useCase.key}>
-                  <dt className="t-h2">{useCase.name}</dt>
-                  <dd>
-                    <p className="t-small ink-2">{t("landing.cases.documents")}</p>
-                    <ul className="use-cases__documents t-body">
-                      {useCase.documents.map((doc) => (
-                        <li key={doc.key}>{doc.label}</li>
+                <article className="case-folder" key={useCase.key}>
+                  <h3 className="case-folder__tab t-h3">{useCase.name}</h3>
+                  <div className="case-folder__sheet">
+                    <p className="t-small ink-3">{t("landing.cases.documents")}</p>
+                    <ul className="case-folder__documents t-body">
+                      {useCase.documents.map((doc, index) => (
+                        <li key={doc.key}>
+                          <span>{doc.label}</span>
+                          <span className="case-folder__leader" aria-hidden="true" />
+                          <span className="case-folder__index mono num" aria-hidden="true">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                        </li>
                       ))}
                     </ul>
-                  </dd>
-                </div>
+                  </div>
+                </article>
               ))}
-            </dl>
-            <p className="t-ui ink-2">{t("landing.cases.more")}</p>
+            </div>
           </div>
         </section>
 
-        <section className="landing-section" id="trazabilidad" aria-labelledby="trace-title">
+        <section className="landing-section landing-section--ledger" id="trazabilidad" aria-labelledby="trace-title">
           <div className="landing-container landing-trace">
             <div className="stack-4">
-              <h2 className="t-h1" id="trace-title">
+              <Folio n={5} />
+              <h2 className="landing-h2" id="trace-title">
                 {t("landing.trace.title")}
               </h2>
-              <p className="t-body ink-2">{t("landing.trace.body1")}</p>
+              <p className="t-body-lg ink-2">{t("landing.trace.body1")}</p>
               <p className="t-body ink-2">{t("landing.trace.body2")}</p>
             </div>
             <ChainDemo />
@@ -150,62 +204,78 @@ function Landing() {
         <section className="landing-section" id="clientes" aria-labelledby="clients-title">
           <div className="landing-container landing-clients">
             <div className="stack-4">
-              <h2 className="t-h1" id="clients-title">
+              <Folio n={6} />
+              <h2 className="landing-h2" id="clients-title">
                 {t("landing.clients.title")}
               </h2>
-              <p className="t-body ink-2">{t("landing.clients.body")}</p>
+              <p className="t-body-lg ink-2">{t("landing.clients.body")}</p>
             </div>
-            <div className="landing-clients__phone" role="group" aria-label={t("landing.clients.phoneLabel")}>
-              <Portal token="demo" embedded />
+            <div className="landing-clients__stage">
+              <div className="landing-clients__phone" role="group" aria-label={t("landing.clients.phoneLabel")}>
+                <Portal token="demo" embedded />
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="landing-section" id="seguridad" aria-labelledby="security-title">
-          <div className="landing-container stack-5">
-            <h2 className="t-h1" id="security-title">
-              {t("landing.security.title")}
-            </h2>
-            <dl className="security-list">
+        <section className="landing-section landing-section--sunken" id="seguridad" aria-labelledby="security-title">
+          <div className="landing-container stack-6">
+            <div className="landing-heading">
+              <Folio n={7} />
+              <h2 className="landing-h2" id="security-title">
+                {t("landing.security.title")}
+              </h2>
+            </div>
+            <ol className="clauses">
               {SECURITY_ITEMS.map((n) => (
-                <div className="security-list__row" key={n}>
-                  <dt className="t-h3">{t(`landing.security.${n}.title` as const)}</dt>
-                  <dd className="t-body ink-2">{t(`landing.security.${n}.body` as const)}</dd>
-                </div>
+                <li className="clauses__row" key={n}>
+                  <p className="clauses__ordinal">{t(`landing.security.${n}.clause` as const)}</p>
+                  <h3 className="t-h2">{t(`landing.security.${n}.title` as const)}</h3>
+                  <p className="t-body ink-2">{t(`landing.security.${n}.body` as const)}</p>
+                </li>
               ))}
-            </dl>
+            </ol>
           </div>
         </section>
 
         <section className="landing-section landing-cta" aria-labelledby="cta-title">
-          <div className="landing-container stack-5">
-            <h2 className="t-h1" id="cta-title">
-              {t("landing.cta.title")}
-            </h2>
-            <p className="t-body-lg ink-2">{t("landing.cta.body")}</p>
-            <div className="row-wrap">
-              {signedIn ? (
-                <Button variant="primary" size="large" href="/pendientes">
-                  {t("landing.header.pending")}
-                </Button>
-              ) : (
-                <>
-                  <Button variant="primary" size="large" href="/crear-cuenta">
-                    {t("landing.hero.primary")}
+          <div className="landing-container landing-cta__grid">
+            <div className="stack-5">
+              <Folio n={8} />
+              <h2 className="landing-h2 landing-h2--xl" id="cta-title">
+                {t("landing.cta.title")}
+              </h2>
+              <p className="landing-lede">{t("landing.cta.body")}</p>
+              <div className="row-wrap">
+                {signedIn ? (
+                  <Button variant="primary" size="large" href="/pendientes" icon={ArrowRight}>
+                    {t("landing.header.pending")}
                   </Button>
-                  <Button variant="secondary" size="large" href="/entrar">
-                    {t("landing.header.enter")}
-                  </Button>
-                </>
-              )}
+                ) : (
+                  <>
+                    <Button variant="primary" size="large" href="/crear-cuenta" icon={ArrowRight}>
+                      {t("landing.hero.primary")}
+                    </Button>
+                    <Button variant="secondary" size="large" href="/entrar">
+                      {t("landing.header.enter")}
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
+            <Seal className="landing-cta__seal" size={240} />
           </div>
         </section>
       </main>
 
       <footer className="landing-footer">
         <div className="landing-container landing-footer__bar">
-          <span className="landing-wordmark">{BRAND_NAME}</span>
+          <span className="landing-wordmark">
+            <span className="landing-wordmark__mark" aria-hidden="true">
+              {BRAND_NAME.charAt(0)}
+            </span>
+            {BRAND_NAME}
+          </span>
           <p className="t-micro ink-3">{t("landing.footer.note")}</p>
         </div>
       </footer>

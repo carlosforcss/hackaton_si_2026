@@ -8,6 +8,7 @@ import { SANDBOX_MAX_PHOTOS, SANDBOX_READING } from "../../mocks/sandboxReading"
 import { Ficha } from "../domain/Ficha";
 import { QrCode } from "../domain/QrCode";
 import { Lectura, type LecturaField } from "../moments/Lectura";
+import { Folio } from "./Folio";
 import { Button, Identifier, StatusBadge } from "../ui";
 
 const POLL_MS = 1500;
@@ -77,10 +78,11 @@ export function Sandbox() {
     <section className="landing-section sandbox" id="pruebelo" aria-labelledby="sandbox-title">
       <div className="landing-container sandbox__grid">
         <div className="sandbox__side stack-4">
-          <h2 className="t-h1" id="sandbox-title">
+          <Folio n={2} />
+          <h2 className="landing-h2" id="sandbox-title">
             {t("landing.sandbox.title")}
           </h2>
-          <p className="t-body ink-2">{t("landing.sandbox.body")}</p>
+          <p className="t-body-lg ink-2">{t("landing.sandbox.body")}</p>
 
           {active && sandbox ? (
             <div className="sandbox__qr stack-3">

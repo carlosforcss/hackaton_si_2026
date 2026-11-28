@@ -40,6 +40,7 @@ button { font: inherit; color: inherit; }
 .stack-3 { display: grid; gap: var(--s-3); }
 .stack-4 { display: grid; gap: var(--s-4); }
 .stack-5 { display: grid; gap: var(--s-5); }
+.stack-6 { display: grid; gap: var(--s-6); }
 .row { display: flex; align-items: center; gap: var(--s-2); }
 .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 .spacer { flex: 1; }

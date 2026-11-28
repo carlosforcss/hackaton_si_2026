@@ -9,6 +9,13 @@ export const landing = {
   "landing.header.request": "Solicitar acceso",
   "landing.header.pending": "Ir a Pendientes",
   "landing.home": "{name}, inicio",
+  "landing.folio": "Fol. {n}",
+  "landing.seal.ring": "FOLIO · BITÁCORA ÍNTEGRA · SHA-256 ·",
+  "landing.seal.center": "SHA-256",
+  "landing.strip.label": "Garantías del producto",
+  "landing.strip.1": "Bitácora encadenada con SHA-256",
+  "landing.strip.2": "Acceso por enlace con vigencia",
+  "landing.strip.3": "Sus clientes no crean cuenta",
 
   // Hero
   "landing.hero.title": "Sin filas, sin copias y sin «vuelva mañana».",
@@ -112,12 +119,16 @@ export const landing = {
   // Security
   "landing.security.title": "Seguridad y cumplimiento",
   "landing.security.1.title": "Bitácora encadenada",
+  "landing.security.1.clause": "Primera",
   "landing.security.1.body": "Cada acción queda registrada con la huella del evento anterior. Una alteración se detecta en el número exacto del evento.",
   "landing.security.2.title": "Acceso por enlace con vigencia",
+  "landing.security.2.clause": "Segunda",
   "landing.security.2.body": "Los participantes entran con un enlace secreto que vence. No hay contraseñas que compartir ni cuentas que dar de alta.",
   "landing.security.3.title": "Archivos con huella SHA-256",
+  "landing.security.3.clause": "Tercera",
   "landing.security.3.body": "Cada archivo recibido se registra con su huella. Si el archivo cambia, la huella deja de coincidir.",
   "landing.security.4.title": "Roles y permisos",
+  "landing.security.4.clause": "Cuarta",
   "landing.security.4.body": "Cada persona del equipo ve y hace lo que su rol permite, y los datos de una organización nunca se mezclan con los de otra.",
 
   // Final CTA and footer

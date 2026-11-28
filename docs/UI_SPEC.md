@@ -369,6 +369,12 @@ Its job is to make a credit manager, procurement lead or notarial office think "
     5. "Seguridad y cumplimiento": a plain list of facts the product actually implements (bitácora encadenada, acceso por enlace con vigencia, archivos con huella SHA-256, roles y permisos)
     6. Final call to action
 - **Never**: invented testimonials, fake client logos, made-up metrics, certifications the product doesn't have, pricing tables.
+- **Visual treatment** (editorial / notarial, tokens only):
+    - Ruled-paper background with a red margin rule behind the hero and the Trazabilidad section; hero headline at `clamp(40px, 5.6vw, 76px)` Plex Serif, with the «quoted» phrase highlighted by a stroke that draws once.
+    - Each section opens with a mono folio mark (`Fol. 03`) that is purely decorative (`aria-hidden`).
+    - The hero product view sits on two offset sheets; use cases are folders with a dotted-leader document index; Seguridad is written as numbered clauses (Primera, Segunda…).
+    - One seal (`landing/Seal.tsx`) is stamped once, when it first scrolls into view: in the hero and next to the final call to action. Its only text is product facts (SHA-256, bitácora íntegra).
+    - No extra motion beyond the signature moments and the seal; the global reduced-motion rule collapses all of it.
 
 ### 12.2 Auth
 
