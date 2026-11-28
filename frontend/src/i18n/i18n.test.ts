@@ -4,8 +4,8 @@ import { t, tEnum, tError } from "./index";
 import { ERROR_CODES } from "../lib/errorCodes";
 
 describe("i18n", () => {
-  it("interpolates params", () => {
-    expect(t("home.greeting", { email: "a@b.c" })).toBe("Hola, a@b.c");
+  it("looks up keys", () => {
+    expect(t("common.mockNotice")).toBe(es["common.mockNotice"]);
   });
 
   it("translates known error codes", () => {

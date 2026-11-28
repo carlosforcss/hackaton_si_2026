@@ -113,4 +113,3 @@
   .palette { top: 8vh; }
 }
 
-.home-placeholder { display: grid; place-content: center; justify-items: center; gap: var(--s-4); min-height: 100vh; }

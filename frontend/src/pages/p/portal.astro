@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import PortalPage from "../../components/portal/PortalPage";
+import { t } from "../../i18n";
+---
+
+<Base title={`${t("portal.pageTitle")} - ${t("app.name")}`}>
+  <PortalPage client:load />
+</Base>

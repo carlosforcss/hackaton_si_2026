@@ -1,9 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
-import HomeRedirect from "../components/pages/HomeRedirect";
+import LandingPage from "../components/landing/LandingPage";
 import { t } from "../i18n";
 ---
 
-<Base title={t("app.name")}>
-  <HomeRedirect client:load />
+<Base title={t("landing.page.title")}>
+  <LandingPage client:load />
 </Base>

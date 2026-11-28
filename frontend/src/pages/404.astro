@@ -3,7 +3,9 @@ import Base from "../layouts/Base.astro";
 import { t } from "../i18n";
 ---
 
-<Base title={`${t("notFound.title")} - ${t("app.name")}`} legacy>
-  <h1>{t("notFound.title")}</h1>
-  <p><a href="/">{t("notFound.back")}</a></p>
+<Base title={`${t("notFound.title")} - ${t("app.name")}`}>
+  <main style="max-width:32rem;margin:var(--s-8) auto;padding:0 var(--s-5);display:grid;gap:var(--s-4)">
+    <h1 class="t-h1">{t("notFound.title")}</h1>
+    <p class="t-body"><a href="/">{t("notFound.back")}</a></p>
+  </main>
 </Base>

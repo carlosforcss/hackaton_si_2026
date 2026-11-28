@@ -1,0 +1,104 @@
+/* /sistema: living style guide. Forced states live only here and in button.css/form.css. */
+.force-hover.btn-danger { filter: brightness(0.92); }
+.force-hover.btn-link { color: var(--brand-strong); }
+.force-active.btn-danger { filter: brightness(0.84); }
+.force-active.btn-link { color: var(--brand-strong); background: var(--brand-soft); }
+
+.sys-page { min-height: 100vh; background: var(--canvas); color: var(--ink); }
+
+.sys-header {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5);
+  min-height: var(--topbar-h); padding: var(--s-2) var(--s-5);
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.sys-header-title { display: flex; align-items: baseline; gap: var(--s-4); }
+.sys-wordmark { font: 500 22px/30px var(--font-serif); color: var(--brand); }
+.sys-header-title h1 { color: var(--ink-2); }
+.sys-header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+
+.sys-layout {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s-6);
+  max-width: 1280px; margin: 0 auto; padding: var(--s-5);
+}
+.sys-toc { position: sticky; top: calc(var(--topbar-h) + var(--s-5)); align-self: start; max-height: calc(100vh - var(--topbar-h) - var(--s-6)); overflow-y: auto; }
+.sys-toc ul { display: grid; gap: 2px; }
+.sys-toc a {
+  display: block; padding: var(--s-1) var(--s-2); border-radius: var(--r-control);
+  color: var(--ink-2); text-decoration: none;
+}
+.sys-toc a:hover { background: var(--surface-sunken); color: var(--ink); }
+.sys-main { min-width: 0; }
+.sys-lead { max-width: 68ch; }
+
+.sys-section { margin-top: var(--s-8); scroll-margin-top: calc(var(--topbar-h) + var(--s-4)); }
+.sys-section-head { display: grid; gap: var(--s-2); max-width: 72ch; padding-bottom: var(--s-4); border-bottom: 1px solid var(--line); }
+.sys-block { margin-top: var(--s-6); min-width: 0; }
+.sys-block-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3); }
+.sys-note { max-width: 72ch; }
+
+.sys-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.sys-pad { padding: var(--s-4); }
+.sys-pad.row-wrap { gap: var(--s-4); }
+.sys-stack { display: grid; gap: var(--s-4); }
+.sys-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s-4); align-items: start; }
+.sys-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.sys-specimen { display: grid; gap: var(--s-2); margin: 0; min-width: 0; }
+.sys-specimen-body { min-width: 0; }
+.sys-rows > .sys-specimen, .sys-rows > .doc-row { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
+.sys-rows > :last-child { border-bottom: 0; }
+.sys-rows > .sys-specimen .doc-row { padding: 0; border: 0; }
+
+.sys-matrix-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+.sys-matrix { display: grid; width: max-content; min-width: 100%; }
+.sys-matrix-row {
+  display: grid; grid-template-columns: 96px repeat(var(--cols), 164px); gap: var(--s-4); align-items: center;
+  padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line);
+}
+.sys-matrix-row:last-child { border-bottom: 0; }
+.sys-matrix-head { background: var(--surface-sunken); padding-top: var(--s-2); padding-bottom: var(--s-2); }
+.sys-matrix-cell { display: flex; align-items: center; }
+
+.sys-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--s-4); }
+.sys-swatch { display: flex; gap: var(--s-3); align-items: flex-start; }
+.sys-swatch-chip { flex: none; width: 56px; height: 56px; border: 1px solid var(--line-strong); border-radius: var(--r-control); }
+
+.sys-type-row { display: grid; gap: var(--s-1); padding: var(--s-4); border-bottom: 1px solid var(--line); }
+.sys-type-row:last-child { border-bottom: 0; }
+.sys-type-row p { overflow-wrap: anywhere; }
+
+.sys-spacing, .sys-motion { padding: var(--s-2) var(--s-4); }
+.sys-spacing-row { display: grid; grid-template-columns: 120px 104px minmax(0, 1fr); gap: var(--s-4); align-items: center; padding: var(--s-2) 0; }
+.sys-motion .sys-spacing-row { grid-template-columns: 120px 220px minmax(0, 1fr); }
+.sys-spacing-bar { display: block; height: 16px; background: var(--brand); border-radius: var(--r-chip); }
+
+.sys-radii { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s-4); }
+.sys-radius { display: flex; gap: var(--s-3); align-items: center; }
+.sys-radius-box { flex: none; width: 64px; height: 64px; background: var(--brand-soft); border: 1px solid var(--brand); }
+
+.sys-elevation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-5); }
+.sys-elevation-box { display: grid; gap: var(--s-2); align-content: center; min-height: 120px; padding: var(--s-5); border-radius: var(--r-card); background: var(--surface); }
+.sys-elevation-flat { border: 1px solid var(--line); }
+.sys-elevation-float { box-shadow: var(--shadow-float); }
+
+.sys-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 220px)); gap: var(--s-5); align-items: start; }
+
+.sys-constancia { overflow-x: auto; padding: var(--s-4); background: var(--surface-sunken); border-radius: var(--r-card); }
+
+.sys-moment { min-height: 80px; }
+.sys-foliado { margin: 0; font: 500 40px/1.3 var(--font-mono); }
+.sys-verify { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--s-4); align-items: start; }
+.sys-dias { display: grid; gap: var(--s-4); }
+.sys-dias-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4); }
+.sys-dias-row > .num { min-width: 110px; }
+
+@media (max-width: 1023px) {
+  .sys-layout { grid-template-columns: minmax(0, 1fr); padding: var(--s-4); }
+  .sys-toc { display: none; }
+  .sys-header { padding: var(--s-2) var(--s-4); }
+}
+@media (max-width: 767px) {
+  .sys-grid-2, .sys-elevation { grid-template-columns: minmax(0, 1fr); }
+  .sys-section { margin-top: var(--s-7); }
+}

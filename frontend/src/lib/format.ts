@@ -18,11 +18,13 @@ export function displayValue(value: unknown): string {
 // ── Folio UI formats (docs/UI_SPEC.md §5) ─────────────────────────────────
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+/** One display zone for timestamps: prerendered HTML (UTC server) must match the browser, and the users are in Mexico. */
+const DISPLAY_ZONE = "America/Mexico_City";
 
 function toDate(value: Date | string | number): { date: Date; timeZone?: string } {
   // Date-only strings are calendar dates: render them in UTC so they never shift a day.
   if (typeof value === "string" && DATE_ONLY.test(value)) return { date: new Date(value), timeZone: "UTC" };
-  return { date: new Date(value) };
+  return { date: new Date(value), timeZone: DISPLAY_ZONE };
 }
 
 /** `$850,000.00 MXN` */
@@ -47,7 +49,7 @@ export function formatDateLong(value: Date | string | number): string {
 
 /** `14:32` (24 h) */
 export function formatTime(value: Date | string | number): string {
-  return new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(value));
+  return new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: DISPLAY_ZONE }).format(new Date(value));
 }
 
 /** `28 nov 2026, 14:32` */

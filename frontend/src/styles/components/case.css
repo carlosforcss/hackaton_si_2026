@@ -1,0 +1,69 @@
+/* Expediente detail page (/expedientes/:id) */
+.case-page { display: block; }
+.case-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
+.case-tabs { margin-top: var(--s-5); }
+.case-danger { color: var(--danger); }
+.case-plain { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+
+/* Pasos */
+.case-steps { display: grid; gap: var(--s-6); }
+.case-stage { display: grid; gap: var(--s-3); }
+.case-stage-title { margin: 0; }
+.case-step-list { display: grid; gap: var(--s-2); }
+.case-step { cursor: pointer; }
+.case-step:hover { border-color: var(--line-strong); }
+.case-step-body { display: grid; gap: var(--s-4); }
+.case-actions-box {
+  display: grid; gap: var(--s-3); padding: var(--s-4);
+  border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface-sunken);
+}
+
+/* Documentos */
+.case-docs { display: grid; gap: var(--s-3); }
+.case-doc-list { border-top: 1px solid var(--line); }
+.case-doc-extra { display: grid; gap: var(--s-3); padding-top: var(--s-2); }
+.case-doc-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 240px)); gap: var(--s-4); }
+@media (max-width: 767px) {
+  .case-doc-dates { grid-template-columns: 1fr; }
+}
+
+/* Datos */
+.case-data { display: grid; border-top: 1px solid var(--line); }
+.case-field { display: grid; gap: var(--s-3); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+.case-field-main { display: grid; gap: var(--s-1); }
+.case-field-main p { margin: 0; }
+.case-field-value { overflow-wrap: anywhere; }
+.case-field-edit { display: grid; gap: var(--s-3); max-width: 480px; }
+.case-suggested { gap: var(--s-2); }
+.case-suggested-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+
+/* Bitácora */
+.case-log { display: grid; gap: var(--s-3); }
+.case-log-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.case-log-head p { margin: 0; }
+.case-flash { animation: case-flash 1.5s var(--ease) both; }
+@keyframes case-flash {
+  from { background-color: var(--brand-soft); }
+  to { background-color: transparent; }
+}
+.case-broken { background-color: var(--danger-soft); }
+.case-integrity { display: grid; gap: var(--s-2); min-height: 64px; }
+.case-integrity p { margin: 0; }
+.case-integrity-sentence { font: 500 16px/24px var(--font-sans); }
+.case-constancia { display: grid; gap: var(--s-4); }
+
+/* Live updates: fixed under the top bar so announcing a change never moves the content. */
+.case-updates {
+  position: fixed; top: calc(var(--topbar-h) + var(--s-3)); left: 50%; z-index: 5;
+  transform: translateX(-50%); pointer-events: none;
+}
+.case-updates-bar {
+  pointer-events: auto; padding: var(--s-2) var(--s-4); cursor: pointer;
+  border: 1px solid var(--brand); border-radius: var(--r-control);
+  background: var(--brand); color: var(--on-brand); box-shadow: var(--shadow-float);
+}
+.case-updates-bar:hover { filter: brightness(1.1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .case-flash { animation: none; }
+}

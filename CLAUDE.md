@@ -1,4 +1,4 @@
-# Tu trámite
+# Folio (repo: tutramite)
 
 B2B platform. Monorepo: `frontend/` (Astro + React, static build), `backend/` (FastAPI) with PostgreSQL + MongoDB data sources and Redis cache, all in Docker behind one nginx entry point. Public host: `tutramite.carlostoolkit.com` (Caddy gateway in `../caddy` proxies to `127.0.0.1:3700`). No product resources exist yet; this is integration plumbing.
 
@@ -10,7 +10,7 @@ docker compose up --build
 ```
 
 - App: http://localhost:3700 · API docs: http://localhost:3700/api/docs · readiness: `/health/ready`
-- Bootstrap an entity: open `/registro`, or `docker compose exec backend python manage.py create-entity <name> --admin-email <email>`.
+- Bootstrap an entity: open `/crear-cuenta`, or `docker compose exec backend python manage.py create-entity <name> --admin-email <email>`.
 - Other CLI: `create-user`, `set-admin`, `list-users`, `create-share-link` (see `backend/manage.py`).
 - Backend tests (disposable DBs whose names contain `test`):
   `docker compose exec postgres createdb -U tutramite tutramite_test` once, then
@@ -42,8 +42,20 @@ The product core. Spec: a versioned JSON **definition** (`backend/contracts/defi
 - Definitions are validated by `backend/tools/validate_definition.py` (also CLI: `python tools/validate_definition.py examples/credito_pyme.json`) against the entity's own `document_types` catalog.
 - Workflow roles are free text on `users.roles` (`gestor`, `analista`, `comite_credito`…) and match step `assignee`/`review.role`. Entity admins and the case manager can act on every step.
 - Demo: `python manage.py seed-demo <entity_id>` (users `ana|luis|sofia|diego@demo.mx`, password `demo-password-1`, catalog, both case types published, parties) then `python manage.py demo-case <entity_id>` (credit case up to the committee decision with a razón social conflict). Tests build the same data through `tests/casework_helpers.py`.
-- Not built yet: external participant sessions (magic link/Redis), S3 uploads, LLM extraction worker, SSE (the console polls every 8 s), external mobile portal, case-type designer UI, agent. `OPENAI_API_KEY` and S3 settings will be added with those.
-- Frontend console: `/` (pendientes), `/expedientes`, `/expedientes/nuevo`, `/expediente?id=` (static build, so the id is a query parameter). Run frontend tests with `docker compose run --rm --no-deps frontend ...`, not `exec` into the dev container (it corrupts Vite's dependency cache).
+- Not built yet: external participant sessions (magic link/Redis; the portal at `/p/:token` is a demo), S3 uploads, LLM extraction worker, SSE (the console polls every 8 s), agent. `OPENAI_API_KEY` and S3 settings will be added with those.
+- Backend endpoints added by the UI pass: `GET /api/users`; document-type CRUD + archive (`archived_at`, migration `003`); `GET /api/parties/{id}`; `GET /api/flow-templates`; `GET|PUT /api/case-type-versions/{id}`; `POST /api/definitions/validate`; `next_step` on `GET /api/cases`; public (no auth) `/api/public/sandbox*` (Redis, 1 h TTL, rate limited) and `GET /api/public/verify/{folio}/{hash}`.
+
+## Frontend (Folio UI)
+
+Spec: `docs/UI_SPEC.md` (visual and copy brief). Astro static + React islands, plain CSS; no Tailwind/Next.
+- Tokens only in `src/styles/tokens.css` (light/dark/density); components CSS in `src/styles/components/*.css` imported by `styles/index.css`. No raw hex outside tokens (exception: org color presets in `mocks/orgProfile.ts`). Living style guide: `/sistema`.
+- Primitives `src/components/ui`, record/domain components `components/domain` (Ficha, DocumentRow, ConflictPanel, Constancia...), signature moments `components/moments` (Foliado, Lectura, Careo, Verificacion, DiasHabiles, Presencia; each honors reduced motion).
+- Every authenticated page is one `client:load` island: `<Providers><AppShell>...</AppShell></Providers>`. Detail routes use real path segments: nginx rewrites (`nginx/nginx.conf`, `nginx/dev.conf`) serve one static shell page per kind and the page reads the id with `pathSegment(n)` in an effect: `/expedientes/:id`, `/flujos/:id` (version id), `/partes/:id`, `/verificar/:folio/:hash`, `/p/:token`.
+- Routes: `/` landing, `/entrar`, `/crear-cuenta`, `/verificar`, `/recuperar`, `/bienvenida/<paso>`, `/pendientes`, `/expedientes` (`?nuevo=1` opens the new-case sheet), `/flujos`, `/flujos/nuevo`, `/documentos`, `/partes`, `/equipo`, `/ajustes`, `/sistema`, `/acceso`.
+- **Mock layer** (`src/mocks`, versioned localStorage, prefix `folio.mock.`): email codes, recovery, magic link, org profile (logo/color/slug), onboarding progress, team and participant invitations, presence (BroadcastChannel), holiday overrides. Mocks never run where a real endpoint exists, and every screen using one shows `<MockNotice/>`.
+- i18n: flat catalog split per area in `src/i18n/messages/*.ts` (spread in `i18n/es.ts`); brand name from `lib/brand.ts`. Timestamps render in `America/Mexico_City` (`lib/format.ts`) so prerendered HTML matches the browser.
+- Constancias (acuse, cierre, integridad) are the `Constancia` component printed with the browser's print-to-PDF; no server-side PDF.
+- Docker VM is small (~1.9 GB): never run several `npm run build`/`tsc` runs concurrently.
 
 ## Conventions
 

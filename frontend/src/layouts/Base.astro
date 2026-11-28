@@ -3,14 +3,11 @@ import { DEFAULT_LOCALE } from "../i18n";
 import sans400 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
 import serif500 from "@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-500-normal.woff2?url";
 import "../styles/index.css";
-import "../styles/legacy.css";
 
 interface Props {
   title: string;
-  /** Wraps content in the pre-Folio styles until the screen is rewritten. */
-  legacy?: boolean;
 }
-const { title, legacy = false } = Astro.props;
+const { title } = Astro.props;
 ---
 
 <!doctype html>
@@ -33,7 +30,7 @@ const { title, legacy = false } = Astro.props;
       })();
     </script>
   </head>
-  <body class={legacy ? "legacy" : undefined}>
-    {legacy ? <main style="max-width:32rem;margin:2rem auto;padding:0 1.5rem"><slot /></main> : <slot />}
+  <body>
+    <slot />
   </body>
 </html>

@@ -6,7 +6,7 @@ import type { CaseDetail, CaseEvent } from "../../lib/cases";
 import { formatDateTimeUi, formatDateUi } from "../../lib/format";
 import { fetchPartyDetail, type PartyCase, type PartyDetail as PartyDetailData, type PartyDocument } from "../../lib/parties";
 import { pathSegment } from "../../lib/route";
-import { actorName, describeEvent } from "../case/describeEvent";
+import { actorName, describeEvent } from "../../lib/describeEvent";
 import { Ficha } from "../domain/Ficha";
 import { Providers } from "../Providers";
 import { AppShell } from "../shell/AppShell";

@@ -1,9 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
-import PendientesPage from "../components/pages/PendientesPage";
+import InboxPage from "../components/console/InboxPage";
 import { t } from "../i18n";
 ---
 
 <Base title={`${t("shell.nav.pending")} - ${t("app.name")}`}>
-  <PendientesPage client:load />
+  <InboxPage client:load />
 </Base>

@@ -1,0 +1,37 @@
+/* Pendientes, Expedientes and the "Abrir expediente" sheet. */
+.con-page { display: grid; gap: var(--s-5); }
+.con-group { display: grid; gap: var(--s-3); }
+.con-group-title { display: flex; align-items: baseline; gap: var(--s-2); }
+.con-group-count { color: var(--ink-3); }
+.con-group[data-group="overdue"] .con-group-title { color: var(--danger); }
+
+.con-stack { display: grid; gap: 2px; justify-items: start; min-width: 0; }
+.con-sub { color: var(--ink-3); font: 400 12px/16px var(--font-sans); }
+.con-primary { min-width: 0; overflow-wrap: anywhere; }
+
+.con-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-3); }
+.con-search { flex: 1 1 260px; max-width: 360px; }
+.con-filter { flex: 0 1 180px; min-width: 140px; }
+.con-filter-actions { display: flex; align-items: center; gap: var(--s-2); margin-left: auto; }
+.con-save { display: grid; gap: var(--s-3); }
+
+.con-progress { display: flex; align-items: center; gap: var(--s-2); width: 100%; }
+.con-progress-track { flex: 1; min-width: 40px; max-width: 80px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.con-progress-fill { display: block; height: 100%; background: var(--brand); }
+
+.con-pager { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-3); }
+
+.con-form { display: grid; gap: var(--s-4); }
+.con-section-title { margin-top: var(--s-2); }
+.con-fieldset { border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s-4); margin: 0; display: grid; gap: var(--s-3); min-width: 0; }
+.con-legend { padding: 0 var(--s-1); font: 500 14px/20px var(--font-sans); color: var(--ink); }
+.con-legend-meta { color: var(--ink-3); font-weight: 400; }
+.con-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.con-grid-2 > .con-span { grid-column: 1 / -1; }
+.con-error { color: var(--danger); font: 400 13px/18px var(--font-sans); }
+@media (max-width: 767px) {
+  .con-grid-2 { grid-template-columns: 1fr; }
+  .con-filter { flex: 1 1 140px; }
+  .con-filter-actions { margin-left: 0; }
+  .con-pager { justify-content: space-between; }
+}

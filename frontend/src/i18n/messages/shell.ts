@@ -50,5 +50,4 @@ export const shell = {
   "shell.shortcuts.move": "Documento siguiente o anterior",
   "shell.shortcuts.approve": "Validar el documento seleccionado",
   "shell.shortcuts.reject": "Escribir el motivo de rechazo",
-  "shell.home.enter": "Entrar",
 } as const;

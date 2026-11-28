@@ -1,9 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
-import ExpedientesPage from "../components/pages/ExpedientesPage";
+import CasesPage from "../components/console/CasesPage";
 import { t } from "../i18n";
 ---
 
 <Base title={`${t("shell.nav.cases")} - ${t("app.name")}`}>
-  <ExpedientesPage client:load />
+  <CasesPage client:load />
 </Base>

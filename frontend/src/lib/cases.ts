@@ -72,6 +72,14 @@ export type Party = {
   last_activity?: string | null;
 };
 
+/** Step a case is waiting on (`GET /api/cases`); null when no step is pending. */
+export type NextStep = {
+  key: string;
+  name: string;
+  due_at: string | null;
+  assignee: { type: "manager" | "user" | "role" | "participant"; role: string | null; name: string | null };
+};
+
 export type CaseListItem = {
   id: string;
   folio: string;
@@ -85,6 +93,8 @@ export type CaseListItem = {
   titular: string | null;
   manager_id: number;
   manager_name: string;
+  opened_at: string;
+  next_step: NextStep | null;
 };
 
 export type InboxItem = {

@@ -3,6 +3,7 @@
 // later spreads win on duplicate keys. Mock fixture data is NOT copy: it lives in src/mocks.
 import { BRAND_NAME } from "../lib/brand";
 import { auth } from "./messages/auth";
+import { caseDetail } from "./messages/caseDetail";
 import { console as consoleMessages } from "./messages/console";
 import { core } from "./messages/core";
 import { designer } from "./messages/designer";
@@ -29,6 +30,7 @@ export const es = {
   ...resources,
   ...designer,
   ...consoleMessages,
+  ...caseDetail,
   ...portal,
   "app.name": BRAND_NAME,
 } as const;
