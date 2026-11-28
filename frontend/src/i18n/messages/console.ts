@@ -18,11 +18,11 @@ export const console = {
   "inbox.noDue": "Sin fecha límite",
 
   // ── Expedientes ─────────────────────────────────────────────────────────────
-  "cases.title": "Expedientes",
+  "cases.title": "Trámites",
   "cases.description": "Cada expediente muestra qué sigue, quién lo tiene y para cuándo.",
   "cases.new": "Abrir expediente",
   "cases.search": "Buscar por folio, nombre o RFC",
-  "cases.table": "Expedientes",
+  "cases.table": "Trámites",
   "cases.loadError": "No pudimos cargar los expedientes. Intente de nuevo.",
   "cases.empty": "Aquí aparecerán los expedientes de su organización. Abra el primero y esta tabla dejará de estar tan vacía.",
   "cases.empty.filtered": "Ningún expediente coincide con estos filtros.",

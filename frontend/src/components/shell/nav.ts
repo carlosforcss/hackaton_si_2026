@@ -5,8 +5,8 @@ export type NavItem = { href: string; label: MessageKey; icon: LucideIcon };
 
 export const MAIN_NAV: NavItem[] = [
   { href: "/inicio", label: "shell.nav.home", icon: Sparkles },
-  { href: "/pendientes", label: "shell.nav.pending", icon: Inbox },
   { href: "/expedientes", label: "shell.nav.cases", icon: FolderOpen },
+  { href: "/pendientes", label: "shell.nav.pending", icon: Inbox },
   { href: "/flujos", label: "shell.nav.flows", icon: Workflow },
   { href: "/partes", label: "shell.nav.parties", icon: Building2 },
   { href: "/documentos", label: "shell.nav.documents", icon: FileText },
