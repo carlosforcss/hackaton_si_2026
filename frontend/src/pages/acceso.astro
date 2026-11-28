@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import AccessRedeem from "../components/AccessRedeem";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("access.title")} · ${t("app.name")}`}>
+  <AccessRedeem client:load />
+</Base>

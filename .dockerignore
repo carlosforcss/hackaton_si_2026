@@ -1,0 +1,12 @@
+# Repo-root build context (nginx image: nginx/Dockerfile copies only frontend/
+# and nginx/). Everything else stays out of the context.
+.git
+.env*
+**/node_modules
+**/dist
+**/.astro
+**/__pycache__
+backend
+*.md
+docker-compose.yml
+production.yml

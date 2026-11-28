@@ -1,0 +1,22 @@
+---
+import { DEFAULT_LOCALE, t } from "../i18n";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang={DEFAULT_LOCALE}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header"><a href="/">{t("app.name")}</a></header>
+    <main><slot /></main>
+  </body>
+</html>

@@ -1,0 +1,145 @@
+name: tutramite
+
+# Production topology. NEVER `down -v`: the pgdata and mongodata volumes hold the
+# only copy of the data.
+# Deploy:
+#   docker compose -f production.yml build
+#   docker compose -f production.yml run --rm migrate
+#   docker compose -f production.yml up -d
+
+# Everything the backend needs, shared with the one-shot migrate service (the
+# app modules validate their configuration at import time, so migrations need
+# the same environment).
+x-backend: &backend
+  build:
+    context: ./backend
+    dockerfile: production/Dockerfile
+  environment:
+    DATABASE_URL: ${DATABASE_URL:?DATABASE_URL is required}
+    SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
+    MONGO_URL: ${MONGO_URL:?MONGO_URL is required}
+    MONGO_DB: ${MONGO_DB:?MONGO_DB is required}
+    REDIS_URL: ${REDIS_URL:?REDIS_URL is required}
+    PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?PUBLIC_BASE_URL is required}
+    ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-10080}
+    ACCESS_GRANT_EXPIRE_MINUTES: ${ACCESS_GRANT_EXPIRE_MINUTES:-43200}
+    # Number of trusted proxies appending to X-Forwarded-For in front of the
+    # app (0 = use the socket peer). Must match the real chain (Caddy + nginx =
+    # 2), or per-IP abuse limits are either spoofable or collapse onto a
+    # proxy's address.
+    TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:?TRUSTED_PROXY_HOPS is required}
+    WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  postgres:
+    image: postgres:16.15-alpine3.24@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:?POSTGRES_USER is required} -d ${POSTGRES_DB:?POSTGRES_DB is required}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:8.0@sha256:479e85ced54ffb8a40dade1dcde2da2a9ae858515b9415e9cc54bfb8f0575d01
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?MONGO_ROOT_USER is required}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD is required}
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval \"db.adminCommand('ping').ok\" | grep -qx 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # Cache and rate limits only: nothing to persist.
+  redis:
+    image: redis:8-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save '' --appendonly no"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    <<: *backend
+    restart: unless-stopped
+    expose:
+      - "8000"
+    # Readiness (not mere liveness): the process answers AND every data source
+    # does. No curl in the slim image, so probe with the stdlib; a 503 raises.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    stop_grace_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # One-shot, never started by a plain `up`.
+  migrate:
+    <<: *backend
+    profiles: ["migrate"]
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${ENTRY_PORT:-3700}:3200"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Healthy only when BOTH the static site and the proxied backend readiness
+    # answer 2xx.
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --output-document=/dev/null http://127.0.0.1:3200/ && wget --quiet --output-document=/dev/null http://127.0.0.1:3200/health/ready || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    stop_grace_period: 30s
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  mongodata:
