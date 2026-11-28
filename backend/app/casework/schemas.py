@@ -64,6 +64,37 @@ class VersionCreate(BaseModel):
     changelog: str | None = None
 
 
+class VersionSave(BaseModel):
+    definition: dict[str, Any]
+    changelog: str | None = None
+
+
+class DefinitionCheck(BaseModel):
+    definition: dict[str, Any]
+
+
+DocumentTypeKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,62}$")]
+PartyKinds = Annotated[list[Literal["individual", "legal_entity"]], Field(min_length=1, max_length=2)]
+
+
+class DocumentTypeCreate(BaseModel):
+    key: DocumentTypeKey
+    name: Name
+    description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] = ""
+    applies_to: PartyKinds
+    ownership: Literal["party", "case"]
+    max_age_days: int | None = Field(None, ge=1)
+    has_expiry: bool = False
+
+
+class DocumentTypeUpdate(BaseModel):
+    name: Name | None = None
+    description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
+    applies_to: PartyKinds | None = None
+    max_age_days: int | None = Field(None, ge=1)
+    has_expiry: bool | None = None
+
+
 class PartyCreate(BaseModel):
     kind: Literal["individual", "legal_entity"]
     legal_name: Name

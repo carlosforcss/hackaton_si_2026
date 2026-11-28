@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import TeamPage from "../components/resources/TeamPage";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("shell.nav.team")} - ${t("app.name")}`}>
+  <TeamPage client:load />
+</Base>

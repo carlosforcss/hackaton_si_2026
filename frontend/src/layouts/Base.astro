@@ -1,27 +1,39 @@
 ---
-import { DEFAULT_LOCALE, t } from "../i18n";
-import AppNav from "../components/AppNav";
-import "../styles/global.css";
+import { DEFAULT_LOCALE } from "../i18n";
+import sans400 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
+import serif500 from "@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-500-normal.woff2?url";
+import "../styles/index.css";
+import "../styles/legacy.css";
 
 interface Props {
   title: string;
-  wide?: boolean;
+  /** Wraps content in the pre-Folio styles until the screen is rewritten. */
+  legacy?: boolean;
 }
-const { title, wide = false } = Astro.props;
+const { title, legacy = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={DEFAULT_LOCALE}>
+<html lang="es-MX" data-locale={DEFAULT_LOCALE}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <link rel="preload" as="font" type="font/woff2" href={sans400} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={serif500} crossorigin />
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem("folio.theme");
+          var theme = stored === "light" || stored === "dark" ? stored : null;
+          if (!theme) theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.dataset.theme = theme;
+          if (localStorage.getItem("folio.density") === "compact") document.documentElement.dataset.density = "compact";
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body>
-    <header class="site-header">
-      <a href="/" class="brand">{t("app.name")}</a>
-      <AppNav client:load />
-    </header>
-    <main class={wide ? "wide" : undefined}><slot /></main>
+  <body class={legacy ? "legacy" : undefined}>
+    {legacy ? <main style="max-width:32rem;margin:2rem auto;padding:0 1.5rem"><slot /></main> : <slot />}
   </body>
 </html>

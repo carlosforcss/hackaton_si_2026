@@ -1,0 +1,16 @@
+---
+import Base from "../../layouts/Base.astro";
+import Wizard from "../../components/onboarding/Wizard";
+import { t } from "../../i18n";
+import { ONBOARDING_STEPS } from "../../mocks/onboarding";
+
+export function getStaticPaths() {
+  return ONBOARDING_STEPS.map((paso) => ({ params: { paso } }));
+}
+
+const { paso } = Astro.params;
+---
+
+<Base title={`${t("onboarding.title")} · ${t("app.name")}`}>
+  <Wizard client:load step={paso as (typeof ONBOARDING_STEPS)[number]} />
+</Base>

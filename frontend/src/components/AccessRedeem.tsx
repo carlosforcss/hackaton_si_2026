@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
 import { redeemLink } from "../lib/access";
+import { AuthLayout } from "./auth/AuthLayout";
 import { errorText } from "./errorMessage";
+import { Button } from "./ui";
 
 type State =
   | { kind: "checking" }
@@ -26,17 +28,33 @@ export default function AccessRedeem() {
   }, []);
 
   return (
-    <section>
-      <h1>{t("access.title")}</h1>
-      {state.kind === "checking" && <p>{t("access.checking")}</p>}
-      {state.kind === "missing" && <p role="alert" className="error">{t("access.missingToken")}</p>}
-      {state.kind === "failed" && <p role="alert" className="error">{state.message}</p>}
+    <AuthLayout title={t("access.title")}>
+      {state.kind === "checking" && <p className="auth-status">{t("access.checking")}</p>}
+      {state.kind === "missing" && (
+        <p role="alert" className="auth-error">
+          {t("access.missingToken")}
+        </p>
+      )}
+      {state.kind === "failed" && (
+        <p role="alert" className="auth-error">
+          {state.message}
+        </p>
+      )}
       {state.kind === "granted" && (
         <>
-          <p role="status" className="success">{t("access.granted")}</p>
-          <p className="actions"><a href="/">{t("access.continue")}</a></p>
+          <p role="status" className="auth-status">
+            {t("access.granted")}
+          </p>
+          <Button href="/" variant="primary" size="large" className="auth-block">
+            {t("access.continue")}
+          </Button>
         </>
       )}
-    </section>
+      {(state.kind === "missing" || state.kind === "failed") && (
+        <div className="auth-links">
+          <a href="/entrar">{t("access.toLogin")}</a>
+        </div>
+      )}
+    </AuthLayout>
   );
 }

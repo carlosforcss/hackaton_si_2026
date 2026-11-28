@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "name": "Ingreso de colaborador",
+  "category": "recursos_humanos",
+  "description": "Expediente de contratación de una persona colaboradora: documentos personales, datos laborales y autorización de Recursos Humanos.",
+  "sla_days": 7,
+  "party_roles": [
+    { "role": "colaborador", "label": "Colaborador", "kinds": ["individual"], "primary": true }
+  ],
+  "requirements": [
+    { "key": "ine_colaborador", "label": "INE del colaborador", "document_type": "ine", "about_role": "colaborador" },
+    { "key": "curp_colaborador", "label": "Constancia de CURP", "document_type": "curp", "about_role": "colaborador" },
+    { "key": "domicilio_colaborador", "label": "Comprobante de domicilio", "document_type": "comprobante_domicilio", "about_role": "colaborador" },
+    { "key": "cuenta_colaborador", "label": "Carátula del estado de cuenta", "document_type": "estado_cuenta", "about_role": "colaborador" }
+  ],
+  "fields": [
+    { "key": "nombre_completo", "label": "Nombre completo", "type": "text",
+      "sources": [ { "requirement": "ine_colaborador" } ] },
+    { "key": "curp", "label": "CURP", "type": "curp",
+      "sources": [ { "requirement": "curp_colaborador" } ] },
+    { "key": "clabe", "label": "CLABE", "type": "clabe",
+      "sources": [ { "requirement": "cuenta_colaborador" } ] },
+    { "key": "puesto", "label": "Puesto", "type": "text" },
+    { "key": "fecha_ingreso", "label": "Fecha de ingreso", "type": "date" }
+  ],
+  "stages": [
+    { "key": "documentos", "name": "Documentos" },
+    { "key": "contratacion", "name": "Contratación" }
+  ],
+  "steps": [
+    { "key": "identidad", "name": "Identificación y CURP", "kind": "document_upload", "stage": "documentos",
+      "assignee": { "type": "party_role", "role": "colaborador" },
+      "review": { "required": true, "role": "analista" },
+      "config": { "fulfills": ["ine_colaborador", "curp_colaborador"] } },
+    { "key": "domicilio", "name": "Comprobante de domicilio", "kind": "document_upload", "stage": "documentos",
+      "assignee": { "type": "party_role", "role": "colaborador" },
+      "config": { "fulfills": ["domicilio_colaborador"] } },
+    { "key": "datos_bancarios", "name": "Datos bancarios", "kind": "document_upload", "stage": "documentos",
+      "assignee": { "type": "party_role", "role": "colaborador" },
+      "config": { "fulfills": ["cuenta_colaborador"] } },
+    { "key": "datos_laborales", "name": "Datos laborales", "kind": "form", "stage": "contratacion",
+      "assignee": { "type": "manager" },
+      "config": { "captures": ["puesto", "fecha_ingreso"] } },
+    { "key": "autorizacion_rh", "name": "Autorización de Recursos Humanos", "kind": "approval", "stage": "contratacion",
+      "depends_on": ["identidad", "domicilio", "datos_bancarios", "datos_laborales"],
+      "assignee": { "type": "role", "role": "rh" },
+      "config": { "show": { "fields": true,
+                            "documents": ["ine_colaborador", "curp_colaborador", "domicilio_colaborador", "cuenta_colaborador"] },
+                  "quorum": 1 } }
+  ]
+}

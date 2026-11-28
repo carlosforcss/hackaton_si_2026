@@ -48,4 +48,13 @@ export const ERROR_CODES = [
   "version.not_draft",
   "party.not_found",
   "party.tax_id_taken",
+  "document_type.key_taken",
+  "document_type.not_found",
+  "document_type.in_use",
+  "version.draft_exists",
+  "definition.too_large",
+  "sandbox.not_found",
+  "sandbox.photo_too_large",
+  "sandbox.unsupported_type",
+  "sandbox.photo_limit",
 ] as const;

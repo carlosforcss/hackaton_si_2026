@@ -33,7 +33,7 @@ export default function CaseList() {
 
   useEffect(() => {
     fetchMe()
-      .then((user) => (user === null ? window.location.assign("/login") : setMe(user)))
+      .then((user) => (user === null ? window.location.assign("/entrar") : setMe(user)))
       .catch((err) => setError(errorText(err)));
     fetchCaseTypes().then(setTypes).catch((err) => setError(errorText(err)));
   }, []);
@@ -177,7 +177,7 @@ export default function CaseList() {
           <tbody>
             {items.map((item) => (
               <tr key={item.id}>
-                <td><a href={`/expediente?id=${item.id}`}><strong>{item.folio}</strong></a></td>
+                <td><a href={`/expedientes/${item.id}`}><strong>{item.folio}</strong></a></td>
                 <td>
                   {item.title}
                   <div className="muted">{item.case_type_name}</div>

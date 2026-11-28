@@ -9,6 +9,8 @@ import {
   type CaseEvent,
 } from "../../lib/cases";
 import { dateOnly } from "../../lib/format";
+import { pathSegment } from "../../lib/route";
+import { SIGN_IN_PATH } from "../shell/nav";
 import { Alert, ProgressBar, StatusBadge } from "../common";
 import { errorText } from "../errorMessage";
 import DocumentsPanel from "./DocumentsPanel";
@@ -19,7 +21,7 @@ import StepsPanel from "./StepsPanel";
 const REFRESH_MS = 8000;
 type Tab = "steps" | "documents" | "data";
 
-export default function CaseDetail() {
+export default function CaseDetail({ caseId: caseIdProp }: { caseId?: string } = {}) {
   // undefined until mounted: the page is prerendered, so `window` is not available yet.
   const [caseId, setCaseId] = useState<string | null | undefined>(undefined);
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -55,14 +57,14 @@ export default function CaseDetail() {
   }, [caseId]);
 
   useEffect(() => {
-    setCaseId(new URLSearchParams(window.location.search).get("id"));
-  }, []);
+    setCaseId(caseIdProp ?? pathSegment(1) ?? null);
+  }, [caseIdProp]);
 
   useEffect(() => {
     if (!caseId) return;
     fetchMe()
       .then((user) => {
-        if (user === null) window.location.assign("/login");
+        if (user === null) window.location.assign(SIGN_IN_PATH);
         else void refresh();
       })
       .catch((err) => setError(errorText(err)));

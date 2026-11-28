@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import SettingsPage from "../components/resources/SettingsPage";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("shell.nav.settings")} - ${t("app.name")}`}>
+  <SettingsPage client:load />
+</Base>

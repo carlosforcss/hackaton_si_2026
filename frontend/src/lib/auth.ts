@@ -19,6 +19,7 @@ export function login(email: string, password: string): Promise<User> {
 
 export function registerEntity(body: {
   entity_name: string;
+  full_name?: string;
   email: string;
   password: string;
 }): Promise<User> {
@@ -39,4 +40,14 @@ export async function fetchMe(): Promise<User | null> {
     if (error instanceof ApiRequestError && error.status === 401) return null;
     throw error;
   }
+}
+
+export function logoutAll(): Promise<void> {
+  return apiFetch<void>("/api/auth/logout-all", { method: "POST" });
+}
+
+/** Post-login destination from `?next=`: only same-origin absolute paths are honored. */
+export function safeNext(value: string | null | undefined, fallback = "/pendientes"): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback;
+  return value;
 }

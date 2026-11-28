@@ -9,7 +9,7 @@ describe("i18n", () => {
   });
 
   it("translates known error codes", () => {
-    expect(tError("auth.invalid_credentials")).toBe("Correo o contraseña incorrectos.");
+    expect(tError("auth.invalid_credentials")).toBe("Correo o contraseña incorrectos. Revise sus datos o recupere su contraseña.");
   });
 
   it("falls back to the unknown error", () => {

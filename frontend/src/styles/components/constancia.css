@@ -1,0 +1,50 @@
+/* Constancia: one template for acuse, constancia de cierre and reporte de integridad (docs/UI_SPEC.md §6) */
+.constancia-page {
+  width: 100%; max-width: 21.59cm; margin: 0 auto; padding: 2.5cm;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font: 400 11pt/1.5 var(--font-serif);
+}
+.constancia-page p { margin: 0; }
+.constancia-header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-4); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line-strong); }
+.constancia-org { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.constancia-logo { max-height: 40px; max-width: 120px; object-fit: contain; }
+.constancia-org-name { font: 500 14pt/1.3 var(--font-serif); overflow-wrap: anywhere; }
+.constancia-doc { text-align: right; }
+.constancia-doc-type { font: 500 10pt/1.4 var(--font-sans); color: var(--ink-2); }
+.constancia-doc-folio { font-size: 11pt; }
+.constancia-meta { padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+.constancia .deflist dt { font: 400 9pt/1.4 var(--font-sans); color: var(--ink-2); }
+.constancia .deflist dd { font: 400 11pt/1.4 var(--font-serif); }
+.constancia .deflist dd.mono { font-family: var(--font-mono); font-size: 10pt; }
+.constancia-body { padding: var(--s-4) 0; display: grid; gap: var(--s-3); }
+.constancia-h2 { margin: 0 0 var(--s-2); font: 600 10pt/1.4 var(--font-sans); color: var(--ink-2); }
+.constancia-evidences { padding-bottom: var(--s-4); }
+.constancia-empty { color: var(--ink-2); }
+.constancia-table { width: 100%; border-collapse: collapse; font: 400 10pt/1.4 var(--font-sans); }
+.constancia-table th { padding: var(--s-1) var(--s-2) var(--s-1) 0; border-bottom: 1px solid var(--line-strong); color: var(--ink-2); font-weight: 500; text-align: left; }
+.constancia-table td { padding: var(--s-2) var(--s-2) var(--s-2) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.constancia-table tr { break-inside: avoid; }
+.constancia-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line-strong); break-inside: avoid; font: 400 9pt/1.4 var(--font-sans); }
+.constancia-footer-text { display: grid; gap: 2px; min-width: 0; }
+.constancia-label { margin-top: var(--s-2) !important; color: var(--ink-2); }
+.constancia-hash, .constancia-url { font-size: 8.5pt; overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .constancia-page { padding: var(--s-5) var(--s-4); }
+  .constancia-header, .constancia-footer { flex-direction: column; align-items: stretch; }
+  .constancia-doc { text-align: left; }
+}
+
+/* The printable copy is mounted as a direct child of body and only shown to the printer. */
+.print-root { display: none; }
+@media print {
+  @page {
+    size: letter;
+    margin: 2.5cm;
+    @bottom-right { content: counter(page) " / " counter(pages); font: 9pt "IBM Plex Sans", sans-serif; }
+  }
+  body:has(> .print-root) > *:not(.print-root) { display: none !important; }
+  .print-root { display: block; }
+  html, body { background: none !important; }
+  .print-root .constancia-page { max-width: none; padding: 0; border: 0; background: none; }
+  .print-root .identifier { padding: 0; background: none; }
+}

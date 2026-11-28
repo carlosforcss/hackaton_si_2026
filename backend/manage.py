@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Management CLI for the Tu trámite backend.
+"""Management CLI for the Folio backend.
 
 Operational escape hatch, independent of the HTTP rules.
 
@@ -168,7 +168,7 @@ async def cmd_demo_case(args: argparse.Namespace) -> None:
         if await db.get(Entity, args.entity_id) is None:
             fail(f"no entity with id {args.entity_id}")
         case_id = await demo.run_credit_walkthrough(db, args.entity_id)
-    print(f"✓ Demo credit case ready: {PUBLIC_BASE_URL}/expediente?id={case_id}")
+    print(f"✓ Demo credit case ready: {PUBLIC_BASE_URL}/expedientes/{case_id}")
 
 
 async def cmd_seed_case_types(args: argparse.Namespace) -> None:
@@ -192,7 +192,7 @@ async def cmd_seed_case_types(args: argparse.Namespace) -> None:
 
 
 async def main() -> None:
-    parser = argparse.ArgumentParser(description="Tu trámite backend management CLI")
+    parser = argparse.ArgumentParser(description="Folio backend management CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_entity = sub.add_parser("create-entity", help="Create an entity and its administrator")

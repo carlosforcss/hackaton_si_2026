@@ -60,7 +60,7 @@ export default function NewCaseForm() {
   useEffect(() => {
     fetchMe()
       .then((user) => {
-        if (user === null) window.location.assign("/login");
+        if (user === null) window.location.assign("/entrar");
       })
       .catch((err) => setError(errorText(err)));
     fetchCaseTypes()
@@ -122,7 +122,7 @@ export default function NewCaseForm() {
         if (parsed !== undefined) attributes[field.key] = parsed;
       }
       const created = await openCase({ case_type_id: type.id, title, parties: assigned, attributes });
-      window.location.assign(`/expediente?id=${created.id}`);
+      window.location.assign(`/expedientes/${created.id}`);
     } catch (err) {
       setError(errorText(err));
       setPending(false);

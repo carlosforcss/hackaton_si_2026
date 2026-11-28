@@ -1,0 +1,107 @@
+/* Legacy console styles, scoped under .legacy until the Phase 8 rewrite deletes this file. */
+.legacy h1 {font-size: 1.5rem; margin: 0 0 1rem;}
+.legacy a {color: var(--accent);}
+.legacy .muted {color: var(--muted);}
+.legacy .error {color: var(--error);}
+.legacy .success {color: var(--success);}
+.legacy form {display: grid; gap: 1rem;}
+.legacy label {display: grid; gap: 0.25rem; font-weight: 600;}
+.legacy label.checkbox {display: flex; align-items: center; gap: 0.5rem; font-weight: 400;}
+.legacy input[type="text"],
+.legacy input[type="email"],
+.legacy input[type="password"] {font: inherit;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);}
+.legacy button {font: inherit;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-brand);
+  cursor: pointer;}
+.legacy button:disabled {opacity: 0.6; cursor: default;}
+.legacy .actions {display: flex; gap: 1rem; align-items: center;}
+.legacy .link-button {background: none; color: var(--accent); padding: 0; font-weight: 600; text-decoration: underline;}
+.legacy button.secondary {background: var(--surface); color: var(--accent); border: 1px solid var(--accent);}
+.legacy button.danger {background: var(--error);}
+.legacy h2 {font-size: 1.1rem; margin: 1.25rem 0 0.6rem;}
+.legacy h3 {font-size: 1rem; margin: 0.5rem 0; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em;}
+.legacy h4 {margin: 0.6rem 0 0.2rem; font-size: 0.9rem;}
+.legacy .small {font-size: 0.85rem;}
+.legacy .mono {font-family: ui-monospace, SFMono-Regular, Menlo, monospace;}
+.legacy select,
+.legacy textarea,
+.legacy input[type="date"],
+.legacy input[type="number"],
+.legacy input[type="search"] {font: inherit; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface);}
+.legacy fieldset {border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; display: grid; gap: 0.75rem;}
+.legacy legend {font-weight: 700; padding: 0 0.4rem;}
+.legacy .page-head {display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;}
+.legacy .page-head h1 {margin: 0;}
+.legacy .button-link {display: inline-block; padding: 0.4rem 0.8rem; border: 1px solid var(--accent); border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem;}
+.legacy .button-link.primary {background: var(--accent); color: var(--on-brand);}
+.legacy .filters {display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: end; margin-bottom: 1rem; padding: 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;}
+.legacy .filters label {font-size: 0.85rem;}
+.legacy .wide-field {grid-column: 1 / -1; flex: 1 1 18rem;}
+.legacy .grid-2 {display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;}
+.legacy .table {width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;}
+.legacy .table th,
+.legacy .table td {text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); vertical-align: top;}
+.legacy .table th {font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; background: #fafbfc;}
+.legacy .progress {height: 8px; background: #e6e9ee; border-radius: 4px; overflow: hidden; min-width: 5rem;}
+.legacy .progress-fill {height: 100%; background: var(--accent);}
+.legacy .progress-cell {min-width: 8rem;}
+.legacy .badge {display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #e6e9ee; color: var(--text); white-space: nowrap;}
+.legacy .badge-completed,
+.legacy .badge-valid,
+.legacy .badge-open {background: #d9f2e3; color: #14532d;}
+.legacy .badge-in_review,
+.legacy .badge-in_progress,
+.legacy .badge-ready {background: #dbe8fb; color: #1e3a8a;}
+.legacy .badge-changes_requested,
+.legacy .badge-rejected,
+.legacy .badge-cancelled {background: #fde2e0; color: #8a1c14;}
+.legacy .badge-pending,
+.legacy .badge-blocked,
+.legacy .badge-skipped,
+.legacy .badge-waived {background: #eceff3; color: #4b5563;}
+.legacy .due-overdue {color: var(--error); font-weight: 700;}
+.legacy .due-soon {color: #b45309; font-weight: 700;}
+.legacy .case-layout {display: grid; grid-template-columns: 17rem minmax(0, 1fr) 19rem; gap: 1.25rem; align-items: start;}
+.legacy .panel {background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem;}
+.legacy .case-title {font-size: 1.3rem; margin: 0;}
+.legacy .center {min-width: 0;}
+.legacy .tabs {display: flex; gap: 0.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem;}
+.legacy .tab {background: none; color: var(--muted); border-radius: 6px 6px 0 0; border-bottom: 3px solid transparent;}
+.legacy .tab.active {color: var(--accent); border-bottom-color: var(--accent);}
+.legacy .stack {display: grid; gap: 0.75rem;}
+.legacy .card {background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem;}
+.legacy .card p {margin: 0.3rem 0;}
+.legacy .card-head {display: flex; justify-content: space-between; align-items: start; gap: 1rem;}
+.legacy .card-conflict {border-color: var(--error); box-shadow: 0 0 0 1px var(--error) inset;}
+.legacy .step-completed,
+.legacy .step-skipped {opacity: 0.75;}
+.legacy .review-box {margin-top: 0.75rem; padding: 0.75rem; background: #f6f8fb; border-radius: 6px; display: grid; gap: 0.6rem;}
+.legacy .reused {color: var(--success); font-weight: 600; font-size: 0.9rem;}
+.legacy .value {font-weight: 700;}
+.legacy ul.plain {list-style: none; padding: 0; margin: 0.25rem 0;}
+.legacy ul.plain li {margin: 0.2rem 0;}
+.legacy .candidates {list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.5rem;}
+.legacy .candidates li {display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.5rem 0.7rem; border: 1px solid var(--border); border-radius: 6px;}
+.legacy .stages {padding-left: 1.1rem; margin: 0;}
+.legacy .stages li.current > strong {color: var(--accent);}
+.legacy .dot::before {content: "●"; margin-right: 0.4rem; color: #c3c9d2;}
+.legacy .dot-completed::before {color: var(--success);}
+.legacy .dot-in_review::before,
+.legacy .dot-in_progress::before,
+.legacy .dot-ready::before {color: var(--accent);}
+.legacy .dot-changes_requested::before {color: var(--error);}
+.legacy .seal {padding: 0.5rem 0.7rem; border-radius: 6px; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.5rem; background: #eceff3;}
+.legacy .seal-ok {background: #d9f2e3; color: #14532d;}
+.legacy .seal-broken {background: #fde2e0; color: #8a1c14;}
+.legacy .timeline {list-style: none; padding: 0; margin: 0.75rem 0 0; max-height: 34rem; overflow: auto; display: grid; gap: 0.6rem;}
+.legacy .timeline li {border-left: 3px solid var(--border); padding-left: 0.6rem; font-size: 0.88rem;}
+@media (max-width: 64rem) { .legacy .case-layout {grid-template-columns: 1fr;} }

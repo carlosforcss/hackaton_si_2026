@@ -9,7 +9,7 @@ from sqlalchemy import text
 from app import cache, mongo
 from app.database import engine
 from app.errors import install_error_handlers
-from app.routers import access, auth, cases, catalog, users
+from app.routers import access, auth, cases, catalog, public, users
 from app.utils.correlation import CorrelationIdMiddleware
 
 logger = logging.getLogger("app.main")
@@ -26,7 +26,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Tu trámite API",
+    title="Folio API",
     lifespan=lifespan,
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
@@ -40,6 +40,7 @@ app.include_router(users.router, prefix="/api")
 app.include_router(access.router, prefix="/api")
 app.include_router(catalog.router, prefix="/api")
 app.include_router(cases.router, prefix="/api")
+app.include_router(public.router, prefix="/api")
 
 
 async def _check_postgres() -> None:

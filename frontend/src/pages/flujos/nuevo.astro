@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import { NewFlowPage } from "../../components/designer/NewFlowPage";
+import { t } from "../../i18n";
+---
+
+<Base title={`${t("designer.new.title")} - ${t("app.name")}`}>
+  <NewFlowPage client:load />
+</Base>

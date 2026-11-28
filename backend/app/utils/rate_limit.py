@@ -21,6 +21,8 @@ LOGIN_ACCOUNT = (10, 15 * 60)
 LOGIN_IP = (50, 15 * 60)
 REDEEM_IP = (30, 10 * 60)
 REGISTER_IP = (5, 60 * 60)
+SANDBOX_IP = (5, 60 * 60)
+VERIFY_IP = (60, 10 * 60)
 
 
 def client_ip(request: Request) -> str:

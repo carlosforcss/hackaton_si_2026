@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import RegisterPage from "../components/auth/RegisterPage";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("auth.register.title")} - ${t("app.name")}`}>
+  <RegisterPage client:load />
+</Base>

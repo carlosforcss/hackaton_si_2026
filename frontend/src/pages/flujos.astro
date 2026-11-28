@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import FlowsPage from "../components/resources/FlowsPage";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("shell.nav.flows")} - ${t("app.name")}`}>
+  <FlowsPage client:load />
+</Base>

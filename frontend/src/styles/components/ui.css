@@ -1,0 +1,75 @@
+/* Badges, chips, identifiers, definition list, skeleton, avatar, kbd, empty state, tabs, stepper */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px var(--s-2);
+  border-radius: var(--r-chip); font: 500 12px/16px var(--font-sans); white-space: nowrap;
+}
+.badge-dot { width: 6px; height: 6px; background: currentColor; flex: none; }
+.badge-neutral { background: var(--surface-sunken); color: var(--ink-2); }
+.badge-brand { background: var(--brand-soft); color: var(--brand-strong); }
+.badge-success { background: var(--success-soft); color: var(--success); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); }
+.badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+.chip {
+  display: inline-block; padding: 1px var(--s-2); border-radius: var(--r-chip);
+  background: var(--surface-sunken); color: var(--ink-2); font: 400 12px/16px var(--font-sans);
+}
+
+.identifier {
+  display: inline-block; padding: 1px 6px; border: 0; border-radius: var(--r-chip);
+  background: var(--surface-sunken); color: var(--ink); font: 400 13px/18px var(--font-mono);
+  cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: baseline;
+}
+.identifier:hover { background: var(--line); }
+
+.deflist { display: grid; gap: var(--s-4) var(--s-5); }
+.deflist-1 { grid-template-columns: 1fr; }
+.deflist-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.deflist-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.deflist dt { font: 400 13px/18px var(--font-sans); color: var(--ink-2); }
+.deflist dd { margin: 2px 0 0; font: 400 14px/20px var(--font-sans); color: var(--ink); overflow-wrap: anywhere; }
+.deflist dd.mono { font-family: var(--font-mono); font-size: 13px; }
+@media (max-width: 767px) { .deflist-2, .deflist-4 { grid-template-columns: 1fr; } }
+
+.skeleton-stack { display: grid; gap: var(--s-2); }
+.skeleton { background: var(--surface-sunken); border-radius: var(--r-control); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.55; } }
+
+.avatar {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px;
+  background: var(--brand-soft); color: var(--brand-strong); font-weight: 600; flex: none; user-select: none;
+}
+
+.kbd {
+  display: inline-block; min-width: 20px; padding: 0 5px; text-align: center;
+  border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--r-chip);
+  background: var(--surface); color: var(--ink-2); font: 500 11px/16px var(--font-sans);
+}
+
+.empty { display: grid; gap: var(--s-4); justify-items: center; padding: var(--s-7) var(--s-5); text-align: center; }
+.empty-title { max-width: 52ch; color: var(--ink-2); font: 400 16px/26px var(--font-sans); }
+
+.tabs-list { display: flex; gap: var(--s-5); border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs-trigger {
+  display: inline-flex; align-items: center; gap: var(--s-2); height: 40px; padding: 0; border: 0;
+  background: transparent; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; font: 400 14px/20px var(--font-sans);
+}
+.tabs-trigger:hover { color: var(--ink); }
+.tabs-trigger[data-state="active"] { color: var(--brand); border-bottom-color: var(--brand); font-weight: 500; }
+.tabs-count { color: var(--ink-3); font-size: 12px; }
+.tabs-content { padding-top: var(--s-5); }
+
+.stepper { display: grid; gap: var(--s-1); }
+.stepper-item button {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; padding: var(--s-2) var(--s-3);
+  border: 0; border-radius: var(--r-control); background: transparent; color: var(--ink-2); text-align: left; cursor: pointer;
+}
+.stepper-item button:disabled { cursor: default; color: var(--ink-3); }
+.stepper-number {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex: none;
+  border: 1px solid var(--line-strong); border-radius: 9999px; font-size: 12px;
+}
+.stepper-current button { background: var(--brand-soft); color: var(--brand-strong); font-weight: 500; }
+.stepper-current .stepper-number { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.stepper-done .stepper-number { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-strong); }

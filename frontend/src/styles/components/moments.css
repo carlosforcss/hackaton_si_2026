@@ -1,0 +1,53 @@
+/* Signature moments: foliado, lectura, días hábiles, presencia, document thumbnail */
+
+/* Foliado */
+.foliado { display: inline-flex; align-items: baseline; font-family: var(--font-mono); font-variant-numeric: tabular-nums; --foliado-h: 1.3em; }
+.foliado__prefix { white-space: pre; }
+.foliado__cell { display: inline-block; height: var(--foliado-h); overflow: hidden; line-height: var(--foliado-h); vertical-align: bottom; }
+.foliado__strip { display: flex; flex-direction: column; }
+.foliado__digit { display: block; height: var(--foliado-h); line-height: var(--foliado-h); text-align: center; }
+
+/* Document thumbnail */
+.doc-thumb { display: block; width: 100%; height: auto; }
+.doc-thumb__page { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.doc-thumb__line { fill: var(--line); }
+.doc-thumb__line--strong { fill: var(--line-strong); }
+.doc-thumb__box {
+  fill: var(--brand); fill-opacity: 0.08; stroke: var(--brand); stroke-width: 1.5; vector-effect: non-scaling-stroke;
+  animation: doc-thumb-box var(--d-fast) var(--ease);
+}
+.doc-thumb__box[data-active="true"] { fill-opacity: 0.16; stroke-width: 2; }
+@keyframes doc-thumb-box { from { opacity: 0; } }
+
+/* Lectura */
+.lectura { position: relative; display: grid; grid-template-columns: minmax(160px, 240px) minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+.lectura__page { border-radius: var(--r-card); }
+.lectura__panel { display: grid; gap: var(--s-4); min-width: 0; }
+.lectura__field { display: grid; gap: var(--s-1); min-width: 0; }
+.lectura__input { font-family: var(--font-mono); font-size: 14px; }
+.lectura__source { min-height: 16px; opacity: 0; transition: opacity var(--d-medium) var(--ease); }
+.lectura__source[data-visible="true"] { opacity: 1; }
+.lectura__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.lectura__line {
+  fill: none; stroke: var(--brand); stroke-width: 1;
+  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 1;
+  transition: stroke-dashoffset 240ms var(--ease), opacity 300ms var(--ease);
+}
+.lectura__line[data-drawn="true"] { stroke-dashoffset: 0; }
+.lectura__line[data-fading="true"] { opacity: 0; }
+@media (max-width: 767px) {
+  .lectura { grid-template-columns: 1fr; }
+  .lectura__page { max-width: 240px; }
+  .lectura__lines { display: none; }
+}
+
+/* Días hábiles */
+.dias { color: var(--ink-2); }
+.dias--hint { text-decoration: underline dotted var(--ink-3); text-underline-offset: 3px; cursor: default; }
+.dias--overdue { color: var(--danger); font-weight: 500; }
+
+/* Presencia */
+.presencia { display: flex; align-items: center; gap: var(--s-2); }
+.presencia__avatars { display: inline-flex; }
+.presencia__avatars .avatar { box-shadow: 0 0 0 2px var(--surface); }
+.presencia__avatars .avatar + .avatar { margin-left: -6px; }

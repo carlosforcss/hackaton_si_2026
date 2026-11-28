@@ -1,0 +1,9 @@
+---
+import Base from "../../layouts/Base.astro";
+import { DesignerPage } from "../../components/designer/DesignerPage";
+import { t } from "../../i18n";
+---
+
+<Base title={`${t("designer.page.title")} - ${t("app.name")}`}>
+  <DesignerPage client:load />
+</Base>

@@ -364,3 +364,68 @@ async def test_list_filters_and_inbox(client):
     luis_inbox = (await client.get("/api/inbox", headers=org["headers"]["luis"])).json()
     assert all(i["folio"] for i in luis_inbox)
     assert "dictamen_credito" not in {i["step_key"] for i in luis_inbox}
+
+
+async def test_party_and_version_reads_are_entity_scoped(client):
+    org, other = await make_org(), await make_org()
+    case_id = await walk_credit(org)
+    ana, foreign = org["headers"]["ana"], other["headers"]["ana"]
+    party_id = str(org["parties"]["empresa"])
+
+    own = await client.get(f"/api/parties/{party_id}", headers=ana)
+    assert own.status_code == 200
+    body = own.json()
+    assert {c["id"] for c in body["cases"]} == {str(case_id)} and body["events"] and body["documents"]
+    hidden = await client.get(f"/api/parties/{party_id}", headers=foreign)
+    assert (hidden.status_code, hidden.json()["error"]["code"]) == (404, "party.not_found")
+
+    listed = (await client.get("/api/parties", headers=ana)).json()
+    assert next(p for p in listed if p["id"] == party_id)["open_cases"] == 1
+    case = (await client.get("/api/cases", headers=ana)).json()["items"][0]
+    assert case["next_step"]["key"] and case["next_step"]["assignee"]["type"]
+    assert (await detail(client, org, case_id))["case_type"]["version"] == 1
+
+    version_id = next(
+        t for t in (await client.get("/api/case-types", headers=ana)).json() if t["key"] == "credito_pyme"
+    )["current_version"]["id"]
+    assert (await client.get(f"/api/case-type-versions/{version_id}", headers=ana)).status_code == 200
+    hidden = await client.get(f"/api/case-type-versions/{version_id}", headers=foreign)
+    assert (hidden.status_code, hidden.json()["error"]["code"]) == (404, "version.not_found")
+
+
+async def test_drafts_templates_and_document_type_catalog(client):
+    org = await make_org()
+    admin = org["headers"]["ana"]
+    definition = json.loads((EXAMPLES / "ingreso_colaborador.json").read_text())
+
+    templates = (await client.get("/api/flow-templates", headers=org["headers"]["luis"])).json()
+    assert {t["key"] for t in templates} >= {"ingreso_colaborador"}
+
+    created = await client.post(
+        "/api/case-types",
+        json={"key": "otro_ingreso", "folio_prefix": "OTR", "definition": definition},
+        headers=admin,
+    )
+    type_id, draft_id = created.json()["id"], created.json()["version"]["id"]
+    again = await client.post(
+        f"/api/case-types/{type_id}/versions", json={"definition": definition}, headers=admin
+    )
+    assert (again.status_code, again.json()["error"]["code"]) == (409, "version.draft_exists")
+
+    invalid = {**definition, "steps": definition["steps"][:1]}
+    saved = await client.put(
+        f"/api/case-type-versions/{draft_id}", json={"definition": invalid}, headers=admin
+    )
+    assert saved.status_code == 200
+    checked = await client.post("/api/definitions/validate", json={"definition": invalid}, headers=admin)
+    assert checked.status_code == 200 and checked.json()["errors"]
+
+    members = (await client.get("/api/users", headers=org["headers"]["luis"])).json()
+    assert len(members) == 4 and "hashed_password" not in members[0]
+
+    in_use = await client.delete("/api/document-types/ine", headers=admin)
+    assert (in_use.status_code, in_use.json()["error"]["code"]) == (409, "document_type.in_use")
+    spec = {"key": "carta", "name": "Carta", "applies_to": ["individual"], "ownership": "case"}
+    assert (await client.post("/api/document-types", json=spec, headers=admin)).status_code == 201
+    assert (await client.post("/api/document-types/carta/archive", headers=admin)).json()["archived_at"]
+    assert (await client.delete("/api/document-types/carta", headers=admin)).status_code == 204

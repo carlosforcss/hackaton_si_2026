@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import VerifyPage from "../components/auth/VerifyPage";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("auth.verify.title")} - ${t("app.name")}`}>
+  <VerifyPage client:load />
+</Base>

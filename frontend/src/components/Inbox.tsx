@@ -46,7 +46,7 @@ export default function Inbox() {
                   {item.due_at && <div className="muted">{dateOnly(item.due_at)}</div>}
                 </td>
                 <td>
-                  <a className="button-link" href={`/expediente?id=${item.case_id}`}>
+                  <a className="button-link" href={`/expedientes/${item.case_id}`}>
                     {t(item.action === "review" ? "inbox.review" : "inbox.execute")}
                   </a>
                 </td>

@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import PartiesPage from "../components/resources/PartiesPage";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("shell.nav.parties")} - ${t("app.name")}`}>
+  <PartiesPage client:load />
+</Base>

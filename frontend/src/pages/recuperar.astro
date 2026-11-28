@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import RecoverPage from "../components/auth/RecoverPage";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("auth.recover.title")} - ${t("app.name")}`}>
+  <RecoverPage client:load />
+</Base>

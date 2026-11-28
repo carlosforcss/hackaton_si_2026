@@ -258,8 +258,33 @@ async def list_cases(
         SELECT c.id, c.folio, c.title, c.status::text AS status, c.progress, c.current_stage,
                c.due_at, c.opened_at, c.attributes, ct.key AS case_type_key, ct.name AS case_type_name,
                p.legal_name AS titular, p.tax_id AS titular_tax_id,
-               m.id AS manager_id, m.full_name AS manager_name
-        {base} ORDER BY c.opened_at DESC LIMIT :limit OFFSET :offset
+               m.id AS manager_id, m.full_name AS manager_name,
+               CASE WHEN ns.step_key IS NULL THEN NULL ELSE jsonb_build_object(
+                 'key', ns.step_key, 'name', ns.name, 'due_at', ns.due_at,
+                 'assignee', jsonb_build_object(
+                   'type', ns.assignee_type::text, 'role', ns.assignee_role,
+                   'name', CASE ns.assignee_type
+                             WHEN 'manager' THEN m.full_name
+                             WHEN 'user' THEN ns.user_name
+                             WHEN 'participant' THEN ns.participant_name
+                           END)) END AS next_step
+        FROM cases c
+        JOIN case_types ct ON ct.id = c.case_type_id
+        LEFT JOIN parties p ON p.id = c.primary_party_id
+        JOIN users m ON m.id = c.manager_user_id
+        LEFT JOIN LATERAL (
+          SELECT s.step_key, s.name, s.due_at, s.assignee_type, s.assignee_role,
+                 su.full_name AS user_name, sp.full_name AS participant_name
+          FROM case_steps s
+          LEFT JOIN users su ON su.id = s.assignee_user_id
+          LEFT JOIN participants sp ON sp.id = s.assignee_participant_id
+          WHERE s.case_id = c.id
+            AND s.status IN ('in_review', 'in_progress', 'changes_requested', 'ready', 'blocked')
+          ORDER BY (s.status = 'blocked'), s.position
+          LIMIT 1
+        ) ns ON true
+        WHERE {clause}
+        ORDER BY c.opened_at DESC LIMIT :limit OFFSET :offset
         """,
         **params,
     )
@@ -427,7 +452,11 @@ async def case_detail(db: AsyncSession, user: User, case_id: UUID) -> dict:
         "closed_at": case["closed_at"],
         "external_ref": case["external_ref"],
         "attributes": case["attributes"],
-        "case_type": {"key": case["case_type_key"], "name": case["case_type_name"]},
+        "case_type": {
+            "key": case["case_type_key"],
+            "name": case["case_type_name"],
+            "version": case["definition_version"],
+        },
         "definition_version": case["definition_version"],
         "manager": manager,
         "parties": parties,

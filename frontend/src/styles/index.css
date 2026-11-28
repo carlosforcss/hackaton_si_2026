@@ -1,0 +1,17 @@
+@import "./tokens.css";
+@import "./fonts.css";
+@import "./base.css";
+@import "./components/button.css";
+@import "./components/form.css";
+@import "./components/ui.css";
+@import "./components/overlay.css";
+@import "./components/table.css";
+@import "./components/moments.css";
+@import "./components/auth.css";
+@import "./components/shell.css";
+@import "./components/resources.css";
+@import "./components/onboarding.css";
+@import "./components/ficha.css";
+@import "./components/domain.css";
+@import "./components/constancia.css";
+@import "./components/designer.css";

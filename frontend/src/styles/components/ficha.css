@@ -1,0 +1,37 @@
+/* Ficha (docs/UI_SPEC.md §6) */
+.ficha {
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.ficha-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); }
+.ficha-titles { min-width: 0; }
+.ficha-eyebrow { margin: 0 0 var(--s-1); }
+.ficha-title { margin: 0; overflow-wrap: anywhere; }
+.ficha-aside { display: flex; align-items: center; gap: var(--s-3); flex: none; }
+.ficha-rule { height: 1px; margin: var(--s-4) 0; background: var(--line); }
+.ficha-next { margin: 0; }
+@media (max-width: 767px) {
+  .ficha { padding: var(--s-4); }
+  .ficha-head { flex-direction: column-reverse; align-items: stretch; }
+  .ficha-aside { justify-content: space-between; }
+}
+
+/* Compact variant: pinned under the top bar once the full ficha scrolls away. */
+.ficha-sticky-slot {
+  position: sticky;
+  top: var(--ficha-sticky-top, var(--topbar-h));
+  z-index: 4;
+  height: 0;
+}
+.ficha-compact {
+  position: absolute;
+  inset: 0 0 auto 0;
+  padding: var(--s-2) var(--s-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.ficha-compact-main { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+.ficha-compact-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ficha-compact-next { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

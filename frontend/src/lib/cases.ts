@@ -1,4 +1,5 @@
 import { apiFetch } from "./api";
+import type { Region } from "./regions";
 
 export type CaseStatus = "draft" | "open" | "on_hold" | "completed" | "cancelled" | "rejected";
 export type StepStatus =
@@ -36,12 +37,27 @@ export type Definition = {
   steps: { key: string; kind: StepKind; config?: { captures?: string[]; reference_field?: string } }[];
 };
 
+export type CaseTypeVersionSummary = {
+  id: string;
+  version: number;
+  status: "draft" | "published" | "archived";
+  definition_hash: string;
+  published_at: string | null;
+};
+
 export type CaseType = {
   id: string;
   key: string;
   name: string;
   category: string;
-  current_version: { id: string; version: number; definition: Definition } | null;
+  folio_prefix: string;
+  description: string | null;
+  open_cases: number;
+  /** Median days from opening to completion over completed cases; null when none. */
+  median_completion_days: number | null;
+  current_version: { id: string; version: number; status: string; definition: Definition } | null;
+  /** Newest first. */
+  versions: CaseTypeVersionSummary[];
 };
 
 export type Contact = { id: string; full_name: string; email: string | null; phone: string | null };
@@ -51,6 +67,9 @@ export type Party = {
   legal_name: string;
   tax_id: string | null;
   contacts: Contact[];
+  /** Present on `GET /api/parties` items. */
+  open_cases?: number;
+  last_activity?: string | null;
 };
 
 export type CaseListItem = {
@@ -121,7 +140,13 @@ export type CaseDocument = {
   evidence_id: string | null;
   filename: string | null;
   sha256: string | null;
-  capture_meta: { extracted_dates?: { issued_at?: string; expires_at?: string } } | null;
+  mime_type?: string | null;
+  files_count?: number;
+  capture_meta: {
+    extracted_dates?: { issued_at?: string; expires_at?: string };
+    /** Where each extracted field sits on the page, keyed by field key (0..1 coordinates). */
+    regions?: Record<string, Region>;
+  } | null;
   fulfilled_by: string[];
 };
 
@@ -169,7 +194,8 @@ export type CaseDetail = {
   progress: number;
   current_stage: string | null;
   due_at: string | null;
-  case_type: { key: string; name: string };
+  opened_at?: string;
+  case_type: { key: string; name: string; version?: number };
   manager: { id: number; full_name: string } | null;
   parties: CasePartyView[];
   stages: { key: string; name: string }[];
@@ -186,6 +212,8 @@ export type CaseEvent = {
   event_type: string;
   payload: Record<string, unknown>;
   step_key: string | null;
+  hash?: string;
+  prev_hash?: string | null;
 };
 
 const json = (body: unknown) => JSON.stringify(body);
