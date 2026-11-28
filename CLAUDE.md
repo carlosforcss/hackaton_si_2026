@@ -57,9 +57,11 @@ The product core. Spec: a versioned JSON **definition** (`backend/contracts/defi
 ## Production
 
 ```
-docker compose -f production.yml build
+docker compose -f production.yml --profile migrate build
 docker compose -f production.yml run --rm migrate
 docker compose -f production.yml up -d
 ```
+
+`--profile migrate` is required: the one-shot `migrate` service has its own image, and a plain `build` leaves it stale (new migrations silently not applied).
 
 Requires `.env` values listed at the bottom of `.env.example` (`MONGO_ROOT_*`, `REDIS_PASSWORD`, creds in `MONGO_URL`/`REDIS_URL`, https `PUBLIC_BASE_URL`, `TRUSTED_PROXY_HOPS=2`). NEVER `down -v`: the volumes hold the only data. Caddy does not forward Cloudflare's client IP, so per-IP limits key on the Cloudflare edge address until it passes `CF-Connecting-IP`. DNS for `tutramite` must exist in Cloudflare.

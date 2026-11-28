@@ -3,7 +3,7 @@ name: tutramite
 # Production topology. NEVER `down -v`: the pgdata and mongodata volumes hold the
 # only copy of the data.
 # Deploy:
-#   docker compose -f production.yml build
+#   docker compose -f production.yml --profile migrate build   # migrate has its own image
 #   docker compose -f production.yml run --rm migrate
 #   docker compose -f production.yml up -d
 
