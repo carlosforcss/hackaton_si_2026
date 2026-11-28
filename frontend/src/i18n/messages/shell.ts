@@ -1,6 +1,7 @@
 export const shell = {
   "shell.skip": "Ir al contenido",
   "shell.nav.label": "Navegación principal",
+  "shell.nav.home": "Inicio",
   "shell.nav.pending": "Pendientes",
   "shell.nav.cases": "Expedientes",
   "shell.nav.flows": "Flujos",
@@ -37,6 +38,7 @@ export const shell = {
   "shell.palette.people": "Personas",
   "shell.palette.action.openCase": "Abrir expediente",
   "shell.palette.action.createFlow": "Crear flujo",
+  "shell.palette.action.agent": "Crear flujo con el asistente",
   "shell.palette.action.goPending": "Ir a Pendientes",
   "shell.palette.action.invite": "Invitar participante",
   "shell.palette.hintOpen": "Enter para abrir",

@@ -1,9 +1,10 @@
-import { Building2, FileText, FolderOpen, Inbox, Settings, Users, Workflow, type LucideIcon } from "lucide-react";
+import { Building2, FileText, FolderOpen, Inbox, Settings, Sparkles, Users, Workflow, type LucideIcon } from "lucide-react";
 import type { MessageKey } from "../../i18n";
 
 export type NavItem = { href: string; label: MessageKey; icon: LucideIcon };
 
 export const MAIN_NAV: NavItem[] = [
+  { href: "/inicio", label: "shell.nav.home", icon: Sparkles },
   { href: "/pendientes", label: "shell.nav.pending", icon: Inbox },
   { href: "/expedientes", label: "shell.nav.cases", icon: FolderOpen },
   { href: "/flujos", label: "shell.nav.flows", icon: Workflow },

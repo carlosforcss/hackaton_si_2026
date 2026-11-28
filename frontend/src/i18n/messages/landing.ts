@@ -7,7 +7,7 @@ export const landing = {
   "landing.nav.security": "Seguridad",
   "landing.header.enter": "Entrar",
   "landing.header.request": "Solicitar acceso",
-  "landing.header.pending": "Ir a Pendientes",
+  "landing.header.home": "Ir a Inicio",
   "landing.home": "{name}, inicio",
   "landing.folio": "Fol. {n}",
   "landing.seal.ring": "FOLIO · BITÁCORA ÍNTEGRA · SHA-256 ·",

@@ -111,3 +111,7 @@ except ValueError as exc:
     raise RuntimeError("TRUSTED_PROXY_HOPS must be an integer") from exc
 if TRUSTED_PROXY_HOPS < 0:
     raise RuntimeError("TRUSTED_PROXY_HOPS must not be negative")
+
+# Optional: the agent endpoints answer 503 `agent.unavailable` while unset.
+OPENAI_API_KEY: str | None = (os.environ.get("OPENAI_API_KEY") or "").strip() or None
+OPENAI_MODEL: str = os.environ.get("OPENAI_MODEL", "gpt-4.1").strip() or "gpt-4.1"

@@ -133,8 +133,6 @@ export const designer = {
   "designer.toast.unstagedRemoved": "Se eliminaron los pasos sin etapa",
   "designer.canvas.emptyColumn": "Suelte aquí un paso.",
   "designer.canvas.showAll": "Mostrar todas las dependencias",
-  "designer.agent.label": "Descripción del trámite para el asistente",
-  "designer.agent.placeholder": "Describa el trámite y el asistente propondrá un flujo",
 
   // Toasts
   "designer.toast.stepRemoved": "Se eliminó el paso «{name}»",

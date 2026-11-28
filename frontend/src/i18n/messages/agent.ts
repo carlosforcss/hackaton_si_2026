@@ -1,0 +1,90 @@
+// Agent home (/inicio): chat, plan review, result, and the agent.* error codes.
+export const agent = {
+  "agent.pageTitle": "Inicio",
+  "agent.title": "¿Qué trámite quiere crear?",
+  "agent.description":
+    "Cuénteme cómo funciona y yo propongo el flujo, los documentos y los pasos. Usted revisa antes de que se cree nada.",
+  "agent.adminOnly": "Solo las personas administradoras pueden crear flujos con el asistente.",
+  "agent.adminOnly.action": "Ir a Pendientes",
+  "agent.greeting":
+    "Hola. Cuénteme qué trámite desea crear: quién lo solicita, qué documentos pide y quién lo revisa. Le haré algunas preguntas para completar el flujo.",
+
+  // Conversation
+  "agent.log": "Conversación con el asistente",
+  "agent.role.user": "Usted:",
+  "agent.role.assistant": "Asistente:",
+  "agent.composer.label": "Su mensaje para el asistente",
+  "agent.composer.placeholder": "Describa el trámite con sus palabras",
+  "agent.composer.hint": "Enter envía el mensaje; Mayús y Enter agrega una línea.",
+  "agent.send": "Enviar",
+  "agent.generate": "Generar plan",
+  "agent.generateEarly": "Generar plan con lo que ya tiene",
+  "agent.starter.label": "Ideas para empezar",
+  "agent.starter.1": "Crédito para una PyME",
+  "agent.starter.1.text": "Quiero crear un flujo para solicitudes de crédito de una PyME.",
+  "agent.starter.2": "Alta de proveedores",
+  "agent.starter.2.text": "Quiero crear un flujo para dar de alta a proveedores.",
+  "agent.starter.3": "Ingreso de un colaborador",
+  "agent.starter.3.text": "Quiero crear un flujo para el ingreso de colaboradores.",
+
+  // Planning and applying
+  "agent.planning.1": "Entendiendo el trámite",
+  "agent.planning.2": "Definiendo etapas y pasos",
+  "agent.planning.3": "Revisando los documentos requeridos",
+  "agent.planning.4": "Validando el flujo",
+  "agent.revising": "Ajustando el plan con sus cambios",
+  "agent.applying": "Creando el flujo y los documentos",
+
+  // Review
+  "agent.review.summary": "Resumen",
+  "agent.review.name": "Nombre del flujo",
+  "agent.review.category": "Categoría",
+  "agent.review.key": "Clave",
+  "agent.review.prefix": "Prefijo del folio",
+  "agent.review.sla": "Plazo objetivo",
+  "agent.review.slaValue": "{days} días",
+  "agent.review.how": "Cómo funcionará",
+  "agent.review.docs": "Documentos",
+  "agent.review.docs.table": "Documentos nuevos del plan",
+  "agent.review.docs.none": "Este flujo no necesita documentos nuevos: usa los que ya existen.",
+  "agent.review.docs.existing": "Ya existen y se usarán:",
+  "agent.review.col.document": "Documento",
+  "agent.review.col.action": "Acción",
+  "agent.review.willCreate": "Se creará",
+  "agent.review.steps": "Etapas y pasos",
+  "agent.review.noStage": "Sin etapa",
+  "agent.review.data": "Datos y partes",
+  "agent.review.fields": "Datos que se capturan",
+  "agent.review.fields.none": "No se capturan datos adicionales.",
+  "agent.review.roles": "Partes que participan",
+  "agent.review.titular": "Titular",
+  "agent.apply": "Crear flujo y documentos",
+  "agent.revise": "Pedir cambios",
+  "agent.revise.label": "Cambios que necesita",
+  "agent.revise.placeholder": "Por ejemplo: agregue un paso de revisión legal antes de la autorización.",
+  "agent.revise.submit": "Regenerar plan",
+  "agent.discard": "Empezar de nuevo",
+  "agent.discard.title": "Descartar el plan «{name}»",
+  "agent.discard.body": "Se perderán la conversación y el plan. Todavía no se ha creado nada.",
+  "agent.discard.confirm": "Descartar plan",
+
+  // Result
+  "agent.result.eyebrow": "Flujo creado con el asistente",
+  "agent.result.draft": "Borrador",
+  "agent.result.key": "Clave",
+  "agent.result.created": "Documentos creados",
+  "agent.result.reused": "Documentos reutilizados",
+  "agent.result.next": "Revise el flujo en el diseñador y publíquelo cuando esté listo.",
+  "agent.result.open": "Abrir en el diseñador",
+  "agent.result.documents": "Ver documentos",
+  "agent.result.another": "Crear otro flujo",
+  "agent.result.toast": "Flujo creado como borrador",
+
+  // Error codes
+  "errors.agent.unavailable":
+    "El asistente no está disponible por ahora. Pida a su administrador que configure la conexión con OpenAI.",
+  "errors.agent.upstream_error": "El asistente no pudo responder. Inténtelo de nuevo en un momento.",
+  "errors.agent.plan_failed":
+    "El asistente no logró un plan válido con esa descripción. Agregue más detalle e inténtelo otra vez.",
+  "errors.agent.plan_not_found": "Este plan venció o ya se aplicó. Genere uno nuevo.",
+} as const;

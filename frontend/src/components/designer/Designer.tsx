@@ -28,7 +28,6 @@ import { fetchUsers } from "../../lib/users";
 import { assigneeLabel, KIND_ICON, StepCard } from "../domain/StepCard";
 import { errorText } from "../errorMessage";
 import { Button, Check, EmptyState, Icon, Skeleton, StatusBadge } from "../ui";
-import { AgentHook, type AgentHookHandle } from "./AgentHook";
 import { Canvas, type DropTarget } from "./Canvas";
 import { Inspector } from "./Inspector";
 import { LeftRail } from "./LeftRail";
@@ -65,7 +64,6 @@ function Workspace({ versionId }: { versionId: string }) {
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
   const [creatingDraft, setCreatingDraft] = useState(false);
   const inspectorRef = useRef<HTMLElement>(null);
-  const agentRef = useRef<AgentHookHandle>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 
   useEffect(() => {
@@ -343,7 +341,6 @@ function Workspace({ versionId }: { versionId: string }) {
           </div>
           <div className="designer-center">
             <div className="designer-toolbar">
-              <AgentHook ref={agentRef} dispatch={dispatch} />
               <Check label={t("designer.canvas.showAll")} checked={showAll} onChange={(event) => setShowAll(event.target.checked)} />
             </div>
             <Canvas

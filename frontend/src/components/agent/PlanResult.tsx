@@ -1,0 +1,37 @@
+import { t } from "../../i18n";
+import type { AgentPlan, AppliedPlan } from "../../lib/agent";
+import { Ficha } from "../domain/Ficha";
+import { Button, Identifier, StatusBadge } from "../ui";
+
+type Props = {
+  plan: AgentPlan;
+  result: AppliedPlan;
+  onReset: () => void;
+};
+
+export function PlanResult({ plan, result, onReset }: Props) {
+  return (
+    <div className="agent-result stack-5">
+      <Ficha
+        eyebrow={t("agent.result.eyebrow")}
+        title={plan.definition.name}
+        badge={<StatusBadge kind="flow" value="draft" label={t("agent.result.draft")} />}
+        meta={[
+          { label: t("agent.result.key"), value: <Identifier value={result.key} /> },
+          { label: t("agent.result.created"), value: result.created_document_types.length },
+          { label: t("agent.result.reused"), value: result.reused_document_types.length },
+        ]}
+        next={t("agent.result.next")}
+      />
+      <div className="agent-actions">
+        <Button variant="primary" href={`/flujos/${result.version_id}`}>
+          {t("agent.result.open")}
+        </Button>
+        <Button href="/documentos">{t("agent.result.documents")}</Button>
+        <Button variant="ghost" onClick={onReset}>
+          {t("agent.result.another")}
+        </Button>
+      </div>
+    </div>
+  );
+}

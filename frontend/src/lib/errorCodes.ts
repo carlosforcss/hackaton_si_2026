@@ -57,4 +57,8 @@ export const ERROR_CODES = [
   "sandbox.photo_too_large",
   "sandbox.unsupported_type",
   "sandbox.photo_limit",
+  "agent.unavailable",
+  "agent.upstream_error",
+  "agent.plan_failed",
+  "agent.plan_not_found",
 ] as const;

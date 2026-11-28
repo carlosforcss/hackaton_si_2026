@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import AgentHome from "../components/agent/AgentHome";
+import { t } from "../i18n";
+---
+
+<Base title={`${t("agent.pageTitle")} - ${t("app.name")}`}>
+  <AgentHome client:load />
+</Base>
