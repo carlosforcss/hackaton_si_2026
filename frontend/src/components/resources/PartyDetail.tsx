@@ -11,7 +11,6 @@ import { Ficha } from "../domain/Ficha";
 import { Providers } from "../Providers";
 import { AppShell } from "../shell/AppShell";
 import { Button, Chip, EmptyState, Identifier, Skeleton, StatusBadge, Table, type TableColumn } from "../ui";
-import { InviteSheet } from "./InviteSheet";
 
 const SOON_DAYS = 30;
 
@@ -96,7 +95,6 @@ function describeStub(party: PartyDetailData): CaseDetail {
 
 function PartyDetailContent() {
   const [id, setId] = useState<string | null>(null);
-  const [inviteOpen, setInviteOpen] = useState(false);
   useEffect(() => setId(pathSegment(1) ?? null), []);
   const query = useQuery({ queryKey: ["party", id], queryFn: () => fetchPartyDetail(id as string), enabled: id !== null });
   const party = query.data;
@@ -135,7 +133,6 @@ function PartyDetailContent() {
           {t("party.back")}
         </Button>
         <span className="spacer" />
-        <Button onClick={() => setInviteOpen(true)}>{t("party.invite")}</Button>
         <Button variant="primary" href={`/expedientes?nuevo=1&party=${party.id}`}>
           {t("party.openCase")}
         </Button>
@@ -208,13 +205,6 @@ function PartyDetailContent() {
           </ol>
         )}
       </section>
-
-      <InviteSheet
-        open={inviteOpen}
-        onOpenChange={setInviteOpen}
-        contacts={party.contacts}
-        caseOrPartyLabel={t("party.invite.context", { name: party.legal_name })}
-      />
     </div>
   );
 }

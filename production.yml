@@ -1,7 +1,7 @@
 name: tutramite
 
-# Production topology. NEVER `down -v`: the pgdata and mongodata volumes hold the
-# only copy of the data.
+# Production topology. NEVER `down -v`: the pgdata, mongodata and uploads volumes
+# hold the only copy of the data (uploads are the participants' files).
 # Deploy:
 #   docker compose -f production.yml --profile migrate build   # migrate has its own image
 #   docker compose -f production.yml run --rm migrate
@@ -86,6 +86,8 @@ services:
   backend:
     <<: *backend
     restart: unless-stopped
+    volumes:
+      - uploads:/data/uploads
     expose:
       - "8000"
     # Readiness (not mere liveness): the process answers AND every data source
@@ -145,3 +147,4 @@ services:
 volumes:
   pgdata:
   mongodata:
+  uploads:

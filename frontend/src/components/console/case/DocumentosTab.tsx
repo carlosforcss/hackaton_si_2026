@@ -4,6 +4,7 @@ import { rejectDocument, validateDocument, type CaseDetail, type CaseDocument } 
 import { displayValue } from "../../../lib/format";
 import { useHotkeys } from "../../../lib/useHotkeys";
 import { toast } from "../../../lib/toast";
+import { documentFileUrl } from "../../../lib/portal";
 import { errorText } from "../../errorMessage";
 import { DocumentPreview } from "../../domain/DocumentPreview";
 import { DocumentRow } from "../../domain/DocumentRow";
@@ -223,6 +224,11 @@ function DocumentExtra({
       {(doc.filename || stepNames) && (
         <div className="row-wrap t-small ink-2">
           {doc.filename && <span>{t("cd.docs.file", { name: doc.filename })}</span>}
+          {doc.has_file && (
+            <a href={documentFileUrl(detail.id, doc.key)} target="_blank" rel="noreferrer">
+              {t("cd.docs.openFile")}
+            </a>
+          )}
           {doc.sha256 && <Identifier value={doc.sha256} hash />}
           {stepNames && <span>{t("cd.docs.fulfills", { steps: stepNames })}</span>}
         </div>

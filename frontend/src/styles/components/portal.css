@@ -94,3 +94,12 @@
 @media (min-width: 768px) {
   .verify-page-column { padding: var(--s-7) var(--s-5); }
 }
+
+/* Personal link (/p/<token> of a real invitation): the contact's own tasks. */
+.portal-link-task { padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.portal-link-heading { font: 500 18px/26px var(--font-serif); }
+.portal-link-docs { display: grid; gap: var(--s-3); list-style: none; padding: 0; margin: 0; }
+.portal-link-doc { padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.portal-link-doc:first-child { padding-top: 0; border-top: 0; }
+.portal-link-fields { display: grid; gap: var(--s-2); margin: 0; }
+.portal-link-fields dd { margin: 0; overflow-wrap: anywhere; }

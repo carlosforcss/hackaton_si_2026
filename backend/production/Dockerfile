@@ -13,7 +13,9 @@ COPY . .
 # never needs to write __pycache__. The app runs as an unprivileged user that
 # owns nothing under /app.
 RUN python -m compileall -q /app \
-    && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
+    && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app \
+    # Participant uploads: the one writable path, mounted as a volume in production.
+    && mkdir -p /data/uploads && chown 10001 /data/uploads
 
 ENV PYTHONPATH=/app \
     PYTHONDONTWRITEBYTECODE=1 \

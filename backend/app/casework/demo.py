@@ -16,7 +16,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.casework import cases, catalog, review
-from app.casework.ingest import Actor, record_extraction, record_upload
+from app.casework.engine import Actor
+from app.casework.ingest import record_extraction, record_upload
 from app.casework.sql import row, scalar
 from app.models import User
 from app.utils.security import hash_password

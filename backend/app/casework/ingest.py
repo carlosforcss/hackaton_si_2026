@@ -6,26 +6,18 @@ They are exercised today by the demo walkthrough and the tests; file transfer to
 object storage and the LLM call live outside this module.
 """
 
-from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.casework.cases import field_definitions
-from app.casework.engine import emit
+from app.casework.engine import Actor, emit
 from app.casework.fields import InvalidFieldValue, coerce
 from app.casework.sql import execute, jdump, row, rows, scalar
 from app.errors import ApiError
-from app.models import User
 
 AUTO_CONFIRM_CONFIDENCE = 0.9
-
-
-@dataclass(frozen=True)
-class Actor:
-    kind: str  # 'user' | 'participant' | 'system'
-    id: str | None = None
 
 
 async def record_upload(
@@ -239,8 +231,3 @@ async def record_extraction(
         {"requirement": requirement_key, "fields": extracted, "auto_confirmed": auto_confirmed},
     )
     return auto_confirmed
-
-
-# kept for callers that only have a user object
-def user_actor(user: User) -> Actor:
-    return Actor("user", str(user.id))

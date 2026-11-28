@@ -4,7 +4,8 @@ from uuid import uuid4
 from sqlalchemy import select, text
 
 from app.casework import demo
-from app.casework.ingest import Actor, record_extraction, record_upload
+from app.casework.engine import Actor
+from app.casework.ingest import record_extraction, record_upload
 from app.database import SessionLocal
 from app.models import User
 from tests.conftest import api_headers, create_entity

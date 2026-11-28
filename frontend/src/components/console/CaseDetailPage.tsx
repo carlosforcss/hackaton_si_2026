@@ -15,7 +15,7 @@ import { Foliado } from "../moments/Foliado";
 import { DiasHabiles } from "../moments/DiasHabiles";
 import { Presencia } from "../moments/Presencia";
 import { Providers } from "../Providers";
-import { InviteSheet } from "../resources/InviteSheet";
+import { InviteSheet } from "./InviteSheet";
 import { AppShell } from "../shell/AppShell";
 import { INVITE_EVENT } from "../shell/nav";
 import { Button, EmptyState, Identifier, Sheet, Skeleton, Tabs } from "../ui";
@@ -159,9 +159,6 @@ function CaseDetailContent() {
 
   const titular = detail.parties.find((party) => party.is_primary);
   const done = detail.steps.filter((step) => step.status === "completed" || step.status === "skipped").length;
-  const contacts = detail.parties
-    .flatMap((party) => party.contacts)
-    .filter((contact, index, all) => all.findIndex((other) => other.id === contact.id) === index);
   const completed = detail.status === "completed";
 
   const meta = [
@@ -243,8 +240,9 @@ function CaseDetailContent() {
       <InviteSheet
         open={inviteOpen}
         onOpenChange={setInviteOpen}
-        contacts={contacts}
-        caseOrPartyLabel={t("cd.invite.context", { folio: detail.folio })}
+        caseId={detail.id}
+        parties={detail.parties}
+        context={t("cd.invite.context", { folio: detail.folio })}
       />
 
       {closureOpen && (

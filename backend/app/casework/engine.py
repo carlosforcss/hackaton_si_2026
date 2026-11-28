@@ -1,5 +1,6 @@
 """Shared building blocks: case loading, events, conditions, step closing."""
 
+from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
@@ -9,6 +10,16 @@ from app.casework.logic import evaluate
 from app.casework.sql import execute, jdump, row, rows, scalar
 from app.errors import ApiError
 from app.models import User
+
+
+@dataclass(frozen=True)
+class Actor:
+    kind: str  # 'user' | 'participant' | 'system'
+    id: str | None = None
+
+
+def user_actor(user: User) -> Actor:
+    return Actor("user", str(user.id))
 
 
 def not_found() -> ApiError:
@@ -48,9 +59,13 @@ async def emit(
     payload: dict[str, Any],
     *,
     user: User | None = None,
+    actor: Actor | None = None,
     step_id: UUID | None = None,
 ) -> None:
-    """Append to the hash-chained audit log, in the caller's transaction."""
+    """Append to the hash-chained audit log, in the caller's transaction. `actor`
+    (a user or an external participant) wins over `user`; neither means the system."""
+    if actor is None and user is not None:
+        actor = user_actor(user)
     await execute(
         db,
         """
@@ -58,8 +73,8 @@ async def emit(
         VALUES (:case, CAST(:atype AS actor_type), :aid, :etype, :step, CAST(:payload AS jsonb))
         """,
         case=case_id,
-        atype="user" if user else "system",
-        aid=str(user.id) if user else None,
+        atype=actor.kind if actor else "system",
+        aid=actor.id if actor else None,
         etype=event_type,
         step=step_id,
         payload=jdump(payload),
@@ -151,10 +166,18 @@ async def apply_conditions(db: AsyncSession, case_id: UUID) -> None:
 
 
 async def close_step(
-    db: AsyncSession, case_id: UUID, step: dict, *, user: User | None, reason: str
+    db: AsyncSession,
+    case_id: UUID,
+    step: dict,
+    *,
+    user: User | None = None,
+    reason: str,
+    actor: Actor | None = None,
 ) -> None:
     """Completes a step: approves its pending submissions, then `completed`. The
     triggers release dependent steps and recompute progress."""
+    if actor is None and user is not None:
+        actor = user_actor(user)
     await execute(
         db,
         """
@@ -163,7 +186,7 @@ async def close_step(
         WHERE case_step_id = :s AND review_status = 'pending'
         """,
         s=step["id"],
-        u=user.id if user else None,
+        u=int(actor.id) if actor and actor.kind == "user" and actor.id else None,
     )
     await execute(
         db,
@@ -175,7 +198,7 @@ async def close_step(
         case_id,
         "step.completed",
         {"step": step["step_key"], "reason": reason},
-        user=user,
+        actor=actor,
         step_id=step["id"],
     )
 

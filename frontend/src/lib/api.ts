@@ -33,7 +33,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       credentials: "same-origin",
       ...init,
       headers: {
-        "Content-Type": "application/json",
+        ...(init.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
         ...csrfHeader(init.method),
         ...(init.headers as Record<string, string> | undefined),
       },

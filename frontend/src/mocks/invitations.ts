@@ -64,8 +64,3 @@ export function revokeInvitation(id: string): void {
 export function useInvitations(): Invitation[] {
   return useStore(invitationsStore, EMPTY);
 }
-
-/** Portal link for an invitation token. */
-export function inviteLink(token: string): string {
-  return `${window.location.origin}/p/${token}`;
-}

@@ -57,6 +57,7 @@ services:
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1}
     volumes:
       - ./backend:/app:z
+      - uploads:/data/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -90,3 +91,4 @@ services:
 volumes:
   pgdata:
   mongodata:
+  uploads:

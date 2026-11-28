@@ -143,3 +143,23 @@ class AgentInterview(AgentConversation):
 class AgentPlanRequest(AgentConversation):
     previous_plan_id: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")] | None = None
     feedback: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] | None = None
+
+
+class PortalInvite(BaseModel):
+    """Share a case with an external person of one of its parties: an existing
+    contact, or a new one created on the spot."""
+
+    party_id: UUID
+    participant_id: UUID | None = None
+    contact: ContactCreate | None = None
+
+    @model_validator(mode="after")
+    def one_recipient(self) -> "PortalInvite":
+        if (self.participant_id is None) == (self.contact is None):
+            raise ValueError("Give either participant_id or contact")
+        return self
+
+
+class PortalDecision(BaseModel):
+    decision: Literal["approve", "reject", "request_changes"]
+    note: Note | None = None

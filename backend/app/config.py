@@ -1,5 +1,6 @@
 import ipaddress
 import os
+from pathlib import Path
 from urllib.parse import urlsplit
 
 
@@ -115,3 +116,9 @@ if TRUSTED_PROXY_HOPS < 0:
 # Optional: the agent endpoints answer 503 `agent.unavailable` while unset.
 OPENAI_API_KEY: str | None = (os.environ.get("OPENAI_API_KEY") or "").strip() or None
 OPENAI_MODEL: str = os.environ.get("OPENAI_MODEL", "gpt-4.1").strip() or "gpt-4.1"
+
+# Files uploaded through the participant portal live on this directory (a Docker
+# volume in production). It must be writable by the app user.
+UPLOAD_DIR: Path = Path(os.environ.get("UPLOAD_DIR", "/data/uploads"))
+# How long a participant link works before the manager has to issue a new one.
+PORTAL_LINK_DAYS: int = 30

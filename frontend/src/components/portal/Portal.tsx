@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { t } from "../../i18n";
 import { ApiRequestError } from "../../lib/api";
 import { fetchSandbox, sandboxPhotoUrl, type SandboxAcuse, type SandboxState } from "../../lib/sandbox";
-import { invitationsStore } from "../../mocks/invitations";
+import { fetchPortal, type PortalData } from "../../lib/portal";
 import { ORG_TEXT_ON_COLOR, orgColorHex, useOrgProfile } from "../../mocks/orgProfile";
 import { PORTAL_DEMO } from "../../mocks/portalDemo";
 import { errorText } from "../errorMessage";
 import { Button, Skeleton } from "../ui";
 import { buildDemoAcuse, issueSandboxAcuse, preparePhoto, readDataUrl, sha256Bytes, uploadSandboxPhoto } from "./api";
+import { LinkPortal } from "./LinkPortal";
 import {
   AcuseScreen,
   PhotoScreen,
@@ -31,7 +32,9 @@ type Resolution =
   | { status: "loading" }
   | { status: "invalid" }
   | { status: "error"; message: string }
-  | { status: "ready"; mode: Mode; contactName: string | null; snapshot: SandboxState | null };
+  | { status: "ready"; mode: Mode; contactName: string | null; snapshot: SandboxState | null }
+  | { status: "expired" }
+  | { status: "link"; data: PortalData };
 
 type Screen = "welcome" | TaskKey | "acuse";
 
@@ -42,7 +45,7 @@ const MEMORY_READY: Resolution = {
   snapshot: null,
 };
 
-/** Sandbox first, then a mock invitation of this browser, else the link is invalid. */
+/** Demo sandbox first, then a real personal link, else the link is invalid. */
 async function resolveToken(token: string): Promise<Resolution> {
   if (!token) return { status: "invalid" };
   try {
@@ -53,9 +56,13 @@ async function resolveToken(token: string): Promise<Resolution> {
       return { status: "error", message: errorText(error) };
     }
   }
-  const invitation = invitationsStore.get().find((item) => item.kind === "participant" && item.token === token);
-  if (invitation) {
-    return { status: "ready", mode: { kind: "memory" }, contactName: invitation.name ?? PORTAL_DEMO.contactName, snapshot: null };
+  try {
+    return { status: "link", data: await fetchPortal(token) };
+  } catch (error) {
+    if (error instanceof ApiRequestError) {
+      if (error.status === 410) return { status: "expired" };
+      if (error.status === 0 || error.status === 429) return { status: "error", message: errorText(error) };
+    }
   }
   return { status: "invalid" };
 }
@@ -75,7 +82,7 @@ export function Portal({ token, embedded = false }: Props) {
   }, [token, embedded, attempt]);
 
   const profile = useOrgProfile();
-  const organization = profile.tradeName || profile.legalName || PORTAL_DEMO.organization;
+  const organization = (resolution.status === "link" ? resolution.data.organization : null) || profile.tradeName || profile.legalName || PORTAL_DEMO.organization;
   const style = {
     "--portal-color": orgColorHex(profile.color),
     "--portal-on-color": ORG_TEXT_ON_COLOR,
@@ -100,6 +107,15 @@ export function Portal({ token, embedded = false }: Props) {
         <p className="t-body ink-2">{t("portal.invalid.hint")}</p>
       </div>
     );
+  } else if (resolution.status === "expired") {
+    body = (
+      <div className="portal-screen stack-3">
+        <h1 className="portal-title">{t("portal.expired.title")}</h1>
+        <p className="t-body ink-2">{t("portal.invalid.hint")}</p>
+      </div>
+    );
+  } else if (resolution.status === "link") {
+    body = <LinkPortal token={token} initial={resolution.data} />;
   } else if (resolution.status === "error") {
     body = (
       <div className="portal-screen stack-4">
@@ -135,7 +151,7 @@ export function Portal({ token, embedded = false }: Props) {
       <Shell ref={mainRef as never} className="portal-main" tabIndex={-1}>
         {body}
       </Shell>
-      <footer className="portal-footer t-micro">{t("portal.footer.demo")}</footer>
+      <footer className="portal-footer t-micro">{resolution.status === "link" ? t("portal.link.footer") : t("portal.footer.demo")}</footer>
     </div>
   );
 

@@ -149,6 +149,8 @@ export type CaseDocument = {
   reused_folio: string | null;
   evidence_id: string | null;
   filename: string | null;
+  /** The file is stored here and can be opened (`GET /api/cases/{id}/documents/{key}/file`). */
+  has_file?: boolean;
   sha256: string | null;
   mime_type?: string | null;
   files_count?: number;

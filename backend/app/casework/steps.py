@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.casework.cases import coerce_attributes
 from app.casework.engine import (
+    Actor,
     apply_conditions,
     close_step,
     emit,
@@ -15,13 +16,14 @@ from app.casework.engine import (
     load_case,
     requirements_satisfied,
     step_blockers,
+    user_actor,
 )
 from app.casework.permissions import can_act_on_step, forbidden
 from app.casework.sql import execute, jdump, row, rows, scalar
 from app.errors import ApiError
 from app.models import User
 
-_ACTIONABLE = ("ready", "in_progress", "changes_requested", "in_review")
+ACTIONABLE = ("ready", "in_progress", "changes_requested", "in_review")
 
 
 async def _step(db: AsyncSession, user: User, case_id: UUID, step_key: str) -> tuple[dict, dict]:
@@ -40,7 +42,7 @@ async def _step(db: AsyncSession, user: User, case_id: UUID, step_key: str) -> t
 
 
 def _actionable(step: dict) -> None:
-    if step["status"] not in _ACTIONABLE:
+    if step["status"] not in ACTIONABLE:
         raise ApiError(409, "case.step_not_actionable", "The step cannot be worked on right now")
 
 
@@ -53,19 +55,24 @@ async def _next_attempt(db: AsyncSession, step_id: UUID) -> int:
 
 
 async def _record_submission(
-    db: AsyncSession, step: dict, user: User, data: dict, review_status: str = "pending"
+    db: AsyncSession, step: dict, actor: Actor, data: dict, review_status: str = "pending"
 ) -> UUID:
     return await scalar(
         db,
         """
         INSERT INTO step_submissions (case_step_id, attempt, data, submitted_by_type,
-                                      submitted_by_user_id, review_status)
-        VALUES (:s, :a, CAST(:data AS jsonb), 'user', :u, CAST(:rs AS review_status)) RETURNING id
+                                      submitted_by_user_id, submitted_by_participant_id,
+                                      review_status)
+        VALUES (:s, :a, CAST(:data AS jsonb), CAST(:atype AS actor_type),
+                CAST(:uid AS integer), CAST(:pid AS uuid), CAST(:rs AS review_status))
+        RETURNING id
         """,
         s=step["id"],
         a=await _next_attempt(db, step["id"]),
         data=jdump(data),
-        u=user.id,
+        atype=actor.kind,
+        uid=int(actor.id) if actor.kind == "user" and actor.id else None,
+        pid=actor.id if actor.kind == "participant" else None,
         rs=review_status,
     )
 
@@ -121,7 +128,7 @@ async def submit_step(
                 422, "case.form_invalid", "Invalid form data", details={"fields": unknown}
             )
         clean = coerce_attributes(case["definition"], data)
-        await _record_submission(db, step, user, clean)
+        await _record_submission(db, step, user_actor(user), clean)
         for key, value in clean.items():
             await _confirm_manual(db, case_id, step, user, key, value)
         await emit(db, case_id, "step.submitted", {"step": step_key, "fields": clean},
@@ -141,7 +148,7 @@ async def submit_step(
         if not valid:
             raise ApiError(422, "case.form_invalid", "Invalid checklist data")
         unique = sorted(set(checked))
-        await _record_submission(db, step, user, {"checked": unique})
+        await _record_submission(db, step, user_actor(user), {"checked": unique})
         await emit(db, case_id, "step.submitted", {"step": step_key, "checked": unique},
                    user=user, step_id=step["id"])
         if len(unique) == len(items):
@@ -159,12 +166,12 @@ async def submit_step(
                 raise ApiError(422, "case.form_invalid", "A reference value is required")
             clean = coerce_attributes(case["definition"], {reference_field: reference})
             await _confirm_manual(db, case_id, step, user, reference_field, clean[reference_field])
-            await _record_submission(db, step, user, {"reference": clean[reference_field]})
+            await _record_submission(db, step, user_actor(user), {"reference": clean[reference_field]})
             await emit(db, case_id, "step.submitted",
                        {"step": step_key, "reference": clean[reference_field]},
                        user=user, step_id=step["id"])
         else:
-            await _record_submission(db, step, user, {})
+            await _record_submission(db, step, user_actor(user), {})
             await emit(db, case_id, "step.submitted", {"step": step_key}, user=user,
                        step_id=step["id"])
         if fulfilled_requirements(step) and not await requirements_satisfied(
@@ -177,7 +184,7 @@ async def submit_step(
             result = {"status": "completed"}
 
     elif kind == "approval":
-        result = await _decide(db, user, case_id, step, config, decision, note)
+        result = await decide(db, user_actor(user), case_id, step, config, decision, note)
 
     else:
         raise ApiError(
@@ -188,20 +195,28 @@ async def submit_step(
     return result
 
 
-async def _decide(
+async def decide(
     db: AsyncSession,
-    user: User,
+    actor: Actor,
     case_id: UUID,
     step: dict,
     config: dict,
     decision: str | None,
     note: str | None,
 ) -> dict:
+    """An approval decision by an internal user or an external participant. Distinct
+    approvers are counted across both kinds; the caller commits."""
     options = config.get("options", ["approve", "reject", "request_changes"])
     if decision not in options:
         raise ApiError(422, "case.form_invalid", "Invalid decision")
     if decision in ("reject", "request_changes") and not (note and note.strip()):
         raise ApiError(422, "case.note_required", "A written reason is required")
+
+    approver = "coalesce(submitted_by_user_id::text, submitted_by_participant_id::text)"
+    since_changes = """
+        submitted_at > coalesce((SELECT max(submitted_at) FROM step_submissions
+            WHERE case_step_id = :s AND data->>'decision' = 'request_changes'), '-infinity')
+    """
 
     if decision == "approve":
         blockers = await step_blockers(db, step["id"])
@@ -209,37 +224,34 @@ async def _decide(
             raise _blocked(blockers)
         already = await scalar(
             db,
-            """
+            f"""
             SELECT count(*) FROM step_submissions
-            WHERE case_step_id = :s AND submitted_by_user_id = :u AND review_status = 'approved'
-              AND submitted_at > coalesce((SELECT max(submitted_at) FROM step_submissions
-                  WHERE case_step_id = :s AND data->>'decision' = 'request_changes'), '-infinity')
+            WHERE case_step_id = :s AND {approver} = :a AND review_status = 'approved'
+              AND {since_changes}
             """,
             s=step["id"],
-            u=user.id,
+            a=actor.id,
         )
         if already:
             raise ApiError(409, "case.already_decided", "You already approved this step")
         await _record_submission(
-            db, step, user, {"decision": "approve", "note": note}, review_status="approved"
+            db, step, actor, {"decision": "approve", "note": note}, review_status="approved"
         )
         approvals = await scalar(
             db,
-            """
-            SELECT count(DISTINCT submitted_by_user_id) FROM step_submissions
-            WHERE case_step_id = :s AND data->>'decision' = 'approve'
-              AND submitted_at > coalesce((SELECT max(submitted_at) FROM step_submissions
-                  WHERE case_step_id = :s AND data->>'decision' = 'request_changes'), '-infinity')
+            f"""
+            SELECT count(DISTINCT {approver}) FROM step_submissions
+            WHERE case_step_id = :s AND data->>'decision' = 'approve' AND {since_changes}
             """,
             s=step["id"],
         )
         quorum = int(config.get("quorum", 1))
         await emit(db, case_id, "step.approved",
                    {"step": step["step_key"], "approvals": approvals, "quorum": quorum},
-                   user=user, step_id=step["id"])
+                   actor=actor, step_id=step["id"])
         if approvals >= quorum:
             try:
-                await close_step(db, case_id, step, user=user, reason="quorum_reached")
+                await close_step(db, case_id, step, actor=actor, reason="quorum_reached")
             except DBAPIError as exc:  # a concurrent change introduced a blocker
                 await db.rollback()
                 raise _blocked(await step_blockers(db, step["id"])) from exc
@@ -249,19 +261,19 @@ async def _decide(
 
     if decision == "request_changes":
         await _record_submission(
-            db, step, user, {"decision": "request_changes", "note": note},
+            db, step, actor, {"decision": "request_changes", "note": note},
             review_status="changes_requested",
         )
         await execute(
             db, "UPDATE case_steps SET status = 'changes_requested' WHERE id = :s", s=step["id"]
         )
         await emit(db, case_id, "step.changes_requested", {"step": step["step_key"], "note": note},
-                   user=user, step_id=step["id"])
+                   actor=actor, step_id=step["id"])
         return {"status": "changes_requested"}
 
     # reject: the case ends
     await _record_submission(
-        db, step, user, {"decision": "reject", "note": note}, review_status="changes_requested"
+        db, step, actor, {"decision": "reject", "note": note}, review_status="changes_requested"
     )
     await execute(db, "UPDATE case_steps SET status = 'cancelled' WHERE id = :s", s=step["id"])
     await execute(
@@ -270,8 +282,8 @@ async def _decide(
         c=case_id,
     )
     await emit(db, case_id, "step.rejected", {"step": step["step_key"], "note": note},
-               user=user, step_id=step["id"])
-    await emit(db, case_id, "case.rejected", {"step": step["step_key"]}, user=user)
+               actor=actor, step_id=step["id"])
+    await emit(db, case_id, "case.rejected", {"step": step["step_key"]}, actor=actor)
     return {"status": "rejected"}
 
 

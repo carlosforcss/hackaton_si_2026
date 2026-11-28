@@ -1,15 +1,17 @@
 from datetime import date
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.casework import cases, review, steps
+from app.casework import cases, portal, review, steps
 from app.casework.schemas import (
     CaseOpen,
     DocumentReject,
     DocumentValidate,
     FieldConfirm,
+    PortalInvite,
     StepChanges,
     StepSubmission,
 )
@@ -174,3 +176,42 @@ async def request_changes(
 @router.get("/inbox")
 async def inbox(user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
     return await cases.inbox(db, user)
+
+
+@router.get("/cases/{case_id}/documents/{requirement}/file")
+async def document_file(
+    case_id: UUID,
+    requirement: str,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    path, filename, mime_type = await portal.staff_file(db, user, case_id, requirement)
+    return FileResponse(path, media_type=mime_type, filename=filename, content_disposition_type="inline")
+
+
+@router.post("/cases/{case_id}/invitations", status_code=201)
+async def invite(
+    case_id: UUID,
+    body: PortalInvite,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await portal.invite(db, user, case_id, body)
+
+
+@router.get("/cases/{case_id}/invitations")
+async def invitations(
+    case_id: UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+):
+    return await portal.list_invitations(db, user, case_id)
+
+
+@router.delete("/cases/{case_id}/invitations/{participant_id}", status_code=204)
+async def revoke_invitation(
+    case_id: UUID,
+    participant_id: UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    await portal.revoke_invitation(db, user, case_id, participant_id)
+    return Response(status_code=204)

@@ -80,6 +80,7 @@ export const caseDetail = {
   "cd.docs.rejected": "Documento rechazado",
   "cd.docs.fulfills": "Cumple: {steps}",
   "cd.docs.file": "Archivo: {name}",
+  "cd.docs.openFile": "Abrir archivo",
 
   "cd.fields.list": "Datos del expediente",
   "cd.fields.empty": "Este expediente no tiene datos que capturar.",

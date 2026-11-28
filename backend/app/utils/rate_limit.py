@@ -20,6 +20,8 @@ from app.errors import ApiError
 AGENT_USER = (40, 60 * 60)
 LOGIN_ACCOUNT = (10, 15 * 60)
 LOGIN_IP = (50, 15 * 60)
+PORTAL_IP = (300, 10 * 60)
+PORTAL_UPLOAD_LINK = (40, 60 * 60)
 REDEEM_IP = (30, 10 * 60)
 REGISTER_IP = (5, 60 * 60)
 SANDBOX_IP = (5, 60 * 60)

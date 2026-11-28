@@ -327,7 +327,7 @@ async def case_detail(db: AsyncSession, user: User, case_id: UUID) -> dict:
                d.validated_at, d.reused_from_id, rc.id AS reused_case_id, rc.folio AS reused_folio,
                dt.key AS type_key, dt.name AS type_name, dt.has_expiry, dt.capture::text AS capture,
                e.id AS evidence_id, e.filename, e.mime_type, e.sha256, e.capture_meta,
-               e.created_at AS evidence_at
+               (e.storage_key LIKE 'files/%') AS has_file, e.created_at AS evidence_at
         FROM case_documents d
         JOIN document_types dt ON dt.id = d.document_type_id
         LEFT JOIN parties p ON p.id = d.party_id
