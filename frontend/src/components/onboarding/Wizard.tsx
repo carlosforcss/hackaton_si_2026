@@ -10,7 +10,6 @@ import { Providers } from "../Providers";
 import { Button, Icon, Skeleton, Stepper } from "../ui";
 import { CatalogPreview } from "./CatalogPreview";
 import { EquipoStep } from "./EquipoStep";
-import { FlowPreview } from "./FlowPreview";
 import { FlujoStep } from "./FlujoStep";
 import { OrganizacionStep } from "./OrganizacionStep";
 import { OrgPreview } from "./OrgPreview";
@@ -100,7 +99,7 @@ function WizardInner({ step: initialStep }: { step: OnboardingStep }) {
 
   const ready = mounted && user;
   const Form = STEP_FORMS[step];
-  const hasPreview = step !== "resumen";
+  const hasPreview = step !== "resumen" && step !== "flujo";
   const orgForPreview = { ...org, ...drafts.org };
 
   return (
@@ -167,7 +166,6 @@ function WizardInner({ step: initialStep }: { step: OnboardingStep }) {
             {ready && step === "organizacion" && <OrgPreview org={orgForPreview} />}
             {ready && step === "tipos" && <CatalogPreview userId={user.id} />}
             {ready && step === "equipo" && <TeamPreview rows={drafts.rows ?? []} />}
-            {ready && step === "flujo" && <FlowPreview userId={user.id} />}
           </div>
         </aside>
       )}

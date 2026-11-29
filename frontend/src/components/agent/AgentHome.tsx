@@ -110,9 +110,9 @@ function serialize(state: State): string | null {
   return JSON.stringify(saved);
 }
 
-function readSaved(): Saved | null {
+function readSaved(storageKey: string): Saved | null {
   try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
+    const raw = sessionStorage.getItem(storageKey);
     if (!raw) return null;
     const saved = JSON.parse(raw) as Partial<Saved>;
     if (!Array.isArray(saved.messages)) return null;
@@ -159,22 +159,33 @@ function AgentGate() {
   return <AgentFlow />;
 }
 
-function AgentFlow() {
+export type EmbeddedAgent = {
+  /** Session key of this user's flow, so another organization in the same tab never sees it. */
+  storageKey: string;
+  /** The plan was applied: the caller records it. */
+  onApplied: (plan: AgentPlan, result: AppliedPlan) => void;
+  /** "Continuar" on the result screen, the only way on. */
+  onContinue: () => void;
+};
+
+/** The agent flow. `embedded` (onboarding) drops the page header and hands control back after the plan is applied. */
+export function AgentFlow({ embedded }: { embedded?: EmbeddedAgent }) {
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(reduce, INITIAL);
+  const storageKey = embedded?.storageKey ?? STORAGE_KEY;
 
-  useEffect(() => dispatch({ type: "restore", saved: readSaved() }), []);
+  useEffect(() => dispatch({ type: "restore", saved: readSaved(storageKey) }), [storageKey]);
 
   useEffect(() => {
     if (!state.hydrated) return;
     try {
       const serialized = serialize(state);
-      if (serialized === null) sessionStorage.removeItem(STORAGE_KEY);
-      else sessionStorage.setItem(STORAGE_KEY, serialized);
+      if (serialized === null) sessionStorage.removeItem(storageKey);
+      else sessionStorage.setItem(storageKey, serialized);
     } catch {
       // Storage unavailable or full: the flow still works, it just is not restored on reload.
     }
-  }, [state]);
+  }, [state, storageKey]);
 
   async function send(content: string): Promise<boolean> {
     dispatch({ type: "sending", content });
@@ -214,6 +225,7 @@ function AgentFlow() {
     try {
       const result = await agentApply(state.planId);
       dispatch({ type: "applied", result });
+      if (state.plan) embedded?.onApplied(state.plan, result);
       void queryClient.invalidateQueries({ queryKey: ["case-types"] });
       void queryClient.invalidateQueries({ queryKey: ["document-types"] });
       toast({ title: t("agent.result.toast") });
@@ -230,37 +242,57 @@ function AgentFlow() {
     );
   }
 
-  if (state.stage === "done" && state.plan && state.result) {
-    return <PlanResult plan={state.plan} result={state.result} onReset={() => dispatch({ type: "reset" })} />;
-  }
-
   const reviewing = (state.stage === "review" || state.stage === "applying") && state.plan !== null;
+  const done = state.stage === "done" && state.plan && state.result;
+  // Each stage enters with its own animation, restarted whenever the stage changes.
+  const stageKey = done ? "done" : reviewing ? "review" : "interview";
 
   return (
-    <div className="agent-page">
-      <PageHeader title={t("agent.title")} description={t("agent.description")} />
-      {reviewing && state.plan ? (
-        <PlanReview
-          plan={state.plan}
-          applying={state.stage === "applying"}
-          error={state.error}
-          onApply={() => void apply()}
-          onRevise={revise}
-          onDiscard={() => dispatch({ type: "reset" })}
-        />
-      ) : (
-        <div className="agent-column">
-          <Conversation
-            messages={state.messages}
-            pending={state.pending}
-            ready={state.ready}
-            planning={state.stage === "planning"}
-            error={state.error}
-            onSend={send}
-            onGenerate={() => void generate()}
+    <div className="agent-page agent-shell">
+      <div className="agent-aurora" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+      {!embedded && !done && <PageHeader title={t("agent.title")} description={t("agent.description")} />}
+      <div key={stageKey} className="agent-stage-in">
+        {done && state.plan && state.result ? (
+          <PlanResult
+            plan={state.plan}
+            result={state.result}
+            onReset={() => dispatch({ type: "reset" })}
+            onContinue={
+              embedded
+                ? () => {
+                    dispatch({ type: "reset" });
+                    embedded.onContinue();
+                  }
+                : undefined
+            }
           />
-        </div>
-      )}
+        ) : reviewing && state.plan ? (
+          <PlanReview
+            plan={state.plan}
+            applying={state.stage === "applying"}
+            error={state.error}
+            onApply={() => void apply()}
+            onRevise={revise}
+            onDiscard={() => dispatch({ type: "reset" })}
+          />
+        ) : (
+          <div className="agent-column">
+            <Conversation
+              messages={state.messages}
+              pending={state.pending}
+              ready={state.ready}
+              planning={state.stage === "planning"}
+              error={state.error}
+              onSend={send}
+              onGenerate={() => void generate()}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

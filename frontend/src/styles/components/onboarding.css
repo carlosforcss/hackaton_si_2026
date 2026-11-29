@@ -108,3 +108,9 @@
 .onb[data-preview="false"] { grid-template-columns: 264px minmax(0, 1fr); }
 .onb-main-inner[data-wide="true"] { max-width: 880px; }
 @media (max-width: 1023px) { .onb[data-preview="false"] { grid-template-columns: minmax(0, 1fr); } }
+
+/* First trámite: the agent flow uses the whole column. */
+.onb-agent { gap: var(--s-5); }
+.onb-agent-done { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--success-soft); }
+/* The result screen has its own "Continuar". */
+.onb-agent:has(.agent-result) .onb-agent-done { display: none; }
