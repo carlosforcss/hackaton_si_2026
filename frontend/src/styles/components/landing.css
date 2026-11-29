@@ -35,11 +35,6 @@
 .landing-header__bar { display: flex; align-items: center; gap: var(--s-6); min-height: 64px; }
 .landing-wordmark { display: inline-flex; align-items: center; gap: var(--s-2); font: 500 22px / 30px var(--font-serif); color: var(--ink); text-decoration: none; letter-spacing: -0.005em; }
 .landing-wordmark:hover { color: var(--ink); }
-.landing-wordmark__mark {
-  display: inline-grid; place-items: center; width: 26px; height: 26px;
-  border: 1.5px solid var(--brand); border-radius: 50%;
-  font: 500 14px / 1 var(--font-serif); color: var(--brand);
-}
 .landing-nav { display: flex; align-items: center; gap: var(--s-5); }
 .landing-nav a { font: 400 14px / 20px var(--font-sans); color: var(--ink-2); text-decoration: none; }
 .landing-nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }

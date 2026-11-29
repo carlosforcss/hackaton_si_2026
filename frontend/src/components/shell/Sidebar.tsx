@@ -1,6 +1,6 @@
 import { t } from "../../i18n";
 import { BRAND_NAME } from "../../lib/brand";
-import { Icon, Tooltip } from "../ui";
+import { Icon, Logo, Tooltip } from "../ui";
 import { MAIN_NAV, SETTINGS_NAV, isActive, type NavItem } from "./nav";
 
 type Props = { pathname: string; collapsed: boolean };
@@ -27,7 +27,7 @@ export function Sidebar({ pathname, collapsed }: Props) {
   return (
     <aside className="sidebar">
       <a href="/inicio" className="sidebar-brand" aria-label={BRAND_NAME}>
-        {collapsed ? BRAND_NAME.charAt(0) : BRAND_NAME}
+        <Logo markOnly={collapsed} />
       </a>
       <nav className="sidebar-nav" aria-label={t("shell.nav.label")}>
         <ul>

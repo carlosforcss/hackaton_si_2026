@@ -114,3 +114,8 @@
   .palette { top: 8vh; }
 }
 
+
+/* Brand seal: sized by the font size of whatever carries it. */
+.logo { display: inline-flex; align-items: center; gap: 0.45em; }
+.logo-mark { flex: none; height: 1.6em; width: auto; color: var(--brand); }
+.logo-name { line-height: 1; }

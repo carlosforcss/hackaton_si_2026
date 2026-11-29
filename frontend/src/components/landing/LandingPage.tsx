@@ -5,7 +5,7 @@ import { useMe } from "../../lib/useMe";
 import { USE_CASES } from "../../mocks/useCases";
 import { Providers } from "../Providers";
 import { Portal } from "../portal/Portal";
-import { Button, Icon } from "../ui";
+import { Button, Icon, Logo } from "../ui";
 import { ChainDemo } from "./ChainDemo";
 import { Folio } from "./Folio";
 import { HeroDemo } from "./HeroDemo";
@@ -44,10 +44,7 @@ function Header({ signedIn }: { signedIn: boolean }) {
     <header className="landing-header">
       <div className="landing-container landing-header__bar">
         <a className="landing-wordmark" href="/" aria-label={t("landing.home", { name: BRAND_NAME })}>
-          <span className="landing-wordmark__mark" aria-hidden="true">
-            {BRAND_NAME.charAt(0)}
-          </span>
-          {BRAND_NAME}
+          <Logo />
         </a>
         <nav className="landing-nav" aria-label={t("landing.nav.label")}>
           <a href="#como-funciona">{t("landing.nav.how")}</a>
@@ -271,10 +268,7 @@ function Landing() {
       <footer className="landing-footer">
         <div className="landing-container landing-footer__bar">
           <span className="landing-wordmark">
-            <span className="landing-wordmark__mark" aria-hidden="true">
-              {BRAND_NAME.charAt(0)}
-            </span>
-            {BRAND_NAME}
+            <Logo />
           </span>
           <p className="t-micro ink-3">{t("landing.footer.note")}</p>
         </div>

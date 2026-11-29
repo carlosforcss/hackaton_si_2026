@@ -7,7 +7,7 @@ import { useMe } from "../../lib/useMe";
 import { getProgress, ONBOARDING_STEPS, useProgress, type OnboardingStep } from "../../mocks/onboarding";
 import { useOrgProfile } from "../../mocks/orgProfile";
 import { Providers } from "../Providers";
-import { Button, Icon, Skeleton, Stepper } from "../ui";
+import { Button, Icon, Logo, Skeleton, Stepper } from "../ui";
 import { CatalogPreview } from "./CatalogPreview";
 import { EquipoStep } from "./EquipoStep";
 import { FlujoStep } from "./FlujoStep";
@@ -106,7 +106,7 @@ function WizardInner({ step: initialStep }: { step: OnboardingStep }) {
     <div className="onb" data-preview={hasPreview}>
       <aside className="onb-rail">
         <a className="onb-brand" href="/">
-          {BRAND_NAME}
+          <Logo />
         </a>
         <nav aria-label={t("onboarding.stepsLabel")}>
           <Stepper

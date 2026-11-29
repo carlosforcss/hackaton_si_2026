@@ -8,6 +8,7 @@ export { EmptyState } from "./EmptyState";
 export { Icon } from "./Icon";
 export { Identifier } from "./Identifier";
 export { Kbd } from "./Kbd";
+export { Logo, LogoMark } from "./Logo";
 export { MockNotice } from "./MockNotice";
 export { Popover } from "./Popover";
 export { RelativeTime } from "./RelativeTime";

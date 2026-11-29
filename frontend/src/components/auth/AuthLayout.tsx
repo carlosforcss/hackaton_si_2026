@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { t } from "../../i18n";
-import { BRAND_NAME } from "../../lib/brand";
+import { Logo } from "../ui";
 
 type Props = { title: string; description?: string; children: ReactNode };
 
@@ -11,7 +11,7 @@ export function AuthLayout({ title, description, children }: Props) {
     <main className="auth-page">
       <div className="auth-column">
         <a className="auth-wordmark" href="/">
-          {BRAND_NAME}
+          <Logo />
         </a>
         <section className="auth-card" aria-labelledby={headingId}>
           <header className="auth-card-head">

@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "../../i18n";
 import { apiFetch } from "../../lib/api";
-import { BRAND_NAME } from "../../lib/brand";
 import { formatDateLong, formatTime } from "../../lib/format";
 import { pathSegment } from "../../lib/route";
 import { errorText } from "../errorMessage";
 import { Verificacion, type VerificationStatus } from "../moments/Verificacion";
-import { Button, DefinitionList, Skeleton } from "../ui";
+import { Button, DefinitionList, Logo, Skeleton } from "../ui";
 
 type VerifyResult = {
   status: VerificationStatus;
@@ -100,7 +99,7 @@ export default function VerifyPage() {
       <div className="verify-page-column">
         <header className="verify-page-header">
           <a className="verify-page-wordmark" href="/">
-            {BRAND_NAME}
+            <Logo />
           </a>
           <h1 className="t-h1">{t("verifyPage.title")}</h1>
           <p className="t-body ink-2">{t("verifyPage.subtitle")}</p>
