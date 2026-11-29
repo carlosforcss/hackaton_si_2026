@@ -33,7 +33,7 @@ export default function RegisterPage() {
         password: values.password,
       });
       clearCachedMe();
-      window.location.assign("/verificar");
+      window.location.assign("/bienvenida/organizacion");
     } catch (err) {
       setServerError(errorText(err));
     }
