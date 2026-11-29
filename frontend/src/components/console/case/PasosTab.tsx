@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { t, tEnum } from "../../../i18n";
 import { ApiRequestError } from "../../../lib/api";
-import { submitStep, type CaseDetail, type CaseStep } from "../../../lib/cases";
+import { authorizeStep, submitStep, type CaseDetail, type CaseStep } from "../../../lib/cases";
 import { formatDateUi } from "../../../lib/format";
 import { nextAction } from "../../../lib/nextAction";
 import { toast } from "../../../lib/toast";
@@ -207,8 +207,62 @@ function StepBody({ detail, step, onChanged }: { detail: CaseDetail; step: CaseS
         </div>
       )}
 
+      {step.can_override && <ManagerAuthorize detail={detail} step={step} onChanged={onChanged} />}
       {active && step.can_act && <StepActions detail={detail} step={step} onChanged={onChanged} />}
       {active && !step.can_act && <p className="t-small ink-2">{t("cd.steps.noPermission")}</p>}
+    </div>
+  );
+}
+
+/** Demo shortcut for the manager: authorize an approval at once, whatever its state. */
+function ManagerAuthorize({ detail, step, onChanged }: { detail: CaseDetail; step: CaseStep; onChanged: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function confirm() {
+    setPending(true);
+    setError(null);
+    try {
+      await authorizeStep(detail.id, step.key, note.trim() || undefined);
+      toast({ title: t("cd.steps.override.done") });
+      await onChanged();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <div className="case-actions-box">
+        <Button variant="primary" onClick={() => setOpen(true)}>
+          {t("cd.steps.override.button")}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="case-actions-box">
+      <p className="t-small ink-2">{t("cd.steps.override.notice")}</p>
+      <Field label={t("cd.steps.override.note")}>
+        {(control) => <Textarea {...control} value={note} onChange={(event) => setNote(event.target.value)} rows={2} />}
+      </Field>
+      <div className="row-wrap">
+        <Button variant="primary" loading={pending} onClick={() => void confirm()}>
+          {t("cd.steps.override.confirm")}
+        </Button>
+        <Button variant="ghost" onClick={() => setOpen(false)}>
+          {t("resources.cancel")}
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="field-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

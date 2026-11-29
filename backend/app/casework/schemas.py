@@ -52,6 +52,10 @@ class StepChanges(BaseModel):
     note: Note
 
 
+class StepAuthorize(BaseModel):
+    note: Note | None = None
+
+
 class CaseTypeCreate(BaseModel):
     key: Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{1,62}$")]
     folio_prefix: Annotated[str, StringConstraints(pattern=r"^[A-Z]{2,6}$")]

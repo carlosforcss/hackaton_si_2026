@@ -15,7 +15,7 @@ from app.casework.engine import (
     step_blockers,
 )
 from app.casework.fields import InvalidFieldValue, coerce
-from app.casework.permissions import can_act_on_step
+from app.casework.permissions import can_act_on_step, is_case_owner
 from app.casework.sql import jdump, row, rows, scalar
 from app.errors import ApiError
 from app.models import User
@@ -432,6 +432,9 @@ async def case_detail(db: AsyncSession, user: User, case_id: UUID) -> dict:
                 "due_at": step["due_at"],
                 "completed_at": step["completed_at"],
                 "can_act": can_act_on_step(user, case, step),
+                "can_override": step["kind"] == "approval"
+                and step["status"] not in ("completed", "skipped", "cancelled")
+                and is_case_owner(user, case),
                 "latest_submission": latest.get(step["id"]),
                 "blockers": [{"kind": b["kind"], "ref": b["ref"]} for b in blockers],
             }

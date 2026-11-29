@@ -429,3 +429,30 @@ async def test_drafts_templates_and_document_type_catalog(client):
     assert (await client.post("/api/document-types", json=spec, headers=admin)).status_code == 201
     assert (await client.post("/api/document-types/carta/archive", headers=admin)).json()["archived_at"]
     assert (await client.delete("/api/document-types/carta", headers=admin)).status_code == 204
+
+
+async def test_manager_authorizes_a_blocked_approval_on_the_spot(client):
+    org = await make_org()
+    created = await open_provider(client, org)
+    case_id = created.json()["id"]
+    url = f"/api/cases/{case_id}/steps/autorizacion/authorize"
+    blocked = step(await detail(client, org, case_id), "autorizacion")
+    assert blocked["status"] == "blocked" and blocked["can_override"] is True
+
+    other = await client.post(url, json={}, headers=org["headers"]["luis"])
+    assert (other.status_code, other.json()["error"]["code"]) == (403, "case.forbidden")
+    assert step(await detail(client, org, case_id, "luis"), "autorizacion")["can_override"] is False
+
+    done = await client.post(url, json={"note": "Demo"}, headers=org["headers"]["ana"])
+    assert done.status_code == 200
+    assert set(done.json()["waived_documents"]) >= {"csf_proveedor", "estado_cuenta"}
+    after = await detail(client, org, case_id)
+    assert step(after, "autorizacion")["status"] == "completed"
+    assert document(after, "estado_cuenta")["status"] == "waived"
+    events = (await client.get(f"/api/cases/{case_id}/events", headers=org["headers"]["ana"])).json()
+    assert "step.authorized_by_manager" in {e["event_type"] for e in events}
+    verify = (await client.get(f"/api/cases/{case_id}/verify", headers=org["headers"]["ana"])).json()
+    assert verify["ok"] is True
+
+    again = await client.post(url, json={}, headers=org["headers"]["ana"])
+    assert again.json()["error"]["code"] == "case.step_not_actionable"

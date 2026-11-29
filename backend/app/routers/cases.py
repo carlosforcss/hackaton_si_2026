@@ -12,6 +12,7 @@ from app.casework.schemas import (
     DocumentValidate,
     FieldConfirm,
     PortalInvite,
+    StepAuthorize,
     StepChanges,
     StepSubmission,
 )
@@ -150,6 +151,17 @@ async def submit_step(
     return await steps.submit_step(
         db, user, case_id, step_key, data=body.data, decision=body.decision, note=body.note
     )
+
+
+@router.post("/cases/{case_id}/steps/{step_key}/authorize")
+async def authorize_step(
+    case_id: UUID,
+    step_key: str,
+    body: StepAuthorize,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    return await steps.authorize_as_manager(db, user, case_id, step_key, body.note)
 
 
 @router.post("/cases/{case_id}/steps/{step_key}/complete")

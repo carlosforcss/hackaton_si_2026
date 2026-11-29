@@ -184,6 +184,8 @@ export type CaseStep = {
   };
   due_at: string | null;
   can_act: boolean;
+  /** The manager or an admin may authorize this approval right now, whatever its state. */
+  can_override?: boolean;
   latest_submission: { review_status: string; review_note: string | null } | null;
   blockers: { kind: "document" | "conflict"; ref: string }[];
 };
@@ -284,6 +286,9 @@ export const confirmField = (
   key: string,
   body: { value_id: string } | { value: unknown },
 ) => post(`/api/cases/${id}/fields/${key}/confirm`, body);
+
+export const authorizeStep = (id: string, step: string, note?: string) =>
+  post<{ status: string; waived_documents: string[] }>(`/api/cases/${id}/steps/${step}/authorize`, { note });
 
 export const submitStep = (
   id: string,

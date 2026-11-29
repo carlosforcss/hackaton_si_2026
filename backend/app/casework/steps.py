@@ -18,7 +18,7 @@ from app.casework.engine import (
     step_blockers,
     user_actor,
 )
-from app.casework.permissions import can_act_on_step, forbidden
+from app.casework.permissions import can_act_on_step, forbidden, is_case_owner
 from app.casework.sql import execute, jdump, row, rows, scalar
 from app.errors import ApiError
 from app.models import User
@@ -336,3 +336,56 @@ async def request_step_changes(
                user=user, step_id=step["id"])
     await db.commit()
     return {"status": "changes_requested"}
+
+
+async def authorize_as_manager(
+    db: AsyncSession, user: User, case_id: UUID, step_key: str, note: str | None
+) -> dict:
+    """The case manager (or an entity admin) authorizes an approval step on the spot,
+    whatever its state: dependencies are skipped, pending documents are waived and the
+    quorum is overridden. Everything is written to the audit log under the manager."""
+    case = await load_case(db, user, case_id)
+    if not is_case_owner(user, case):
+        raise forbidden()
+    step = await row(
+        db, "SELECT * FROM case_steps WHERE case_id = :c AND step_key = :k", c=case_id, k=step_key
+    )
+    if step is None:
+        raise ApiError(404, "case.step_not_found", "Step not found")
+    if step["kind"] != "approval" or step["status"] in ("completed", "skipped", "cancelled"):
+        raise ApiError(409, "case.step_not_actionable", "The step cannot be worked on right now")
+
+    shown = (step["config"] or {}).get("show", {}).get("documents", [])
+    waived = [
+        r["requirement_key"]
+        for r in await rows(
+            db,
+            "UPDATE case_documents SET status = 'waived' WHERE case_id = :c "
+            "AND requirement_key = ANY(:keys) AND status NOT IN ('valid', 'waived') "
+            "RETURNING requirement_key",
+            c=case_id,
+            keys=list(shown),
+        )
+    ]
+    for requirement in waived:
+        await emit(db, case_id, "document.waived",
+                   {"requirement": requirement, "reason": "manager_authorization"}, user=user)
+    blockers = await step_blockers(db, step["id"])
+    if blockers:
+        await db.rollback()
+        raise _blocked(blockers)
+
+    await execute(
+        db, "UPDATE case_steps SET status = 'in_progress', started_at = coalesce(started_at, now()) "
+        "WHERE id = :s AND status = 'blocked'", s=step["id"],
+    )
+    await _record_submission(
+        db, step, user_actor(user), {"decision": "approve", "note": note, "override": True},
+        review_status="approved",
+    )
+    await emit(db, case_id, "step.authorized_by_manager",
+               {"step": step_key, "waived_documents": waived, "note": note},
+               user=user, step_id=step["id"])
+    await close_step(db, case_id, step, user=user, reason="manager_authorization")
+    await db.commit()
+    return {"status": "completed", "waived_documents": waived}

@@ -81,6 +81,11 @@ export const caseDetail = {
   "cd.docs.fulfills": "Cumple: {steps}",
   "cd.docs.file": "Archivo: {name}",
   "cd.docs.openFile": "Abrir archivo",
+  "cd.steps.override.button": "Autorizar como gestor",
+  "cd.steps.override.notice": "Se autoriza ahora, aunque falten pasos o documentos: los documentos pendientes se dispensan y todo queda en la bitácora.",
+  "cd.steps.override.note": "Nota (opcional)",
+  "cd.steps.override.confirm": "Confirmar autorización",
+  "cd.steps.override.done": "Paso autorizado",
 
   "cd.fields.list": "Datos del expediente",
   "cd.fields.empty": "Este expediente no tiene datos que capturar.",
